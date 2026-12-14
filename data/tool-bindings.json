@@ -3,19 +3,19 @@
     "id": "node",
     "boundPath": "/usr/local/bin/node",
     "boundVersion": "22.23.5",
-    "boundAt": "2026-12-14T14:25:06.634Z",
+    "boundAt": "2026-12-14T23:22:51.633Z",
     "discoveredVersions": [
       {
         "path": "/usr/local/bin/node",
-        "version": "22.23.5"
+        "version": "22.23.5",
+        "probeCommand": "/usr/local/bin/node --version",
+        "rawOutput": "v22.23.5"
       },
       {
-        "path": "/usr/bin/node",
-        "version": "22.23.5"
-      },
-      {
-        "path": "/bin/node",
-        "version": "22.23.5"
+        "path": "/usr/local/nodejs/bin/node",
+        "version": "22.23.5",
+        "probeCommand": "/usr/local/nodejs/bin/node --version",
+        "rawOutput": "v22.23.5"
       }
     ]
   },
@@ -23,23 +23,13 @@
     "id": "python",
     "boundPath": "/usr/bin/python3.11",
     "boundVersion": "3.11.2",
-    "boundAt": "2026-12-14T14:25:06.801Z",
+    "boundAt": "2026-12-14T23:22:51.719Z",
     "discoveredVersions": [
       {
         "path": "/usr/bin/python3.11",
-        "version": "3.11.2"
-      },
-      {
-        "path": "/bin/python3.11",
-        "version": "3.11.2"
-      },
-      {
-        "path": "/usr/bin/python3",
-        "version": "3.11.2"
-      },
-      {
-        "path": "/bin/python3",
-        "version": "3.11.2"
+        "version": "3.11.2",
+        "probeCommand": "/usr/bin/python3.11 --version",
+        "rawOutput": "Python 3.11.2"
       }
     ]
   },
@@ -47,15 +37,13 @@
     "id": "ffmpeg",
     "boundPath": "/usr/bin/ffmpeg",
     "boundVersion": "4.4.2",
-    "boundAt": "2026-12-14T14:25:07.038Z",
+    "boundAt": "2026-12-14T23:22:51.808Z",
     "discoveredVersions": [
       {
         "path": "/usr/bin/ffmpeg",
-        "version": "4.4.2"
-      },
-      {
-        "path": "/bin/ffmpeg",
-        "version": "4.4.2"
+        "version": "4.4.2",
+        "probeCommand": "/usr/bin/ffmpeg -version",
+        "rawOutput": "ffmpeg version 4.4.2-0ubuntu0.22.04.1+esm17 Copyright (c) 2000-2021 the FFmpeg developers"
       }
     ]
   },
@@ -63,15 +51,13 @@
     "id": "ffprobe",
     "boundPath": "/usr/bin/ffprobe",
     "boundVersion": "4.4.2",
-    "boundAt": "2026-12-14T14:25:07.309Z",
+    "boundAt": "2026-12-14T23:22:51.898Z",
     "discoveredVersions": [
       {
         "path": "/usr/bin/ffprobe",
-        "version": "4.4.2"
-      },
-      {
-        "path": "/bin/ffprobe",
-        "version": "4.4.2"
+        "version": "4.4.2",
+        "probeCommand": "/usr/bin/ffprobe -version",
+        "rawOutput": "ffprobe version 4.4.2-0ubuntu0.22.04.1+esm17 Copyright (c) 2007-2021 the FFmpeg developers"
       }
     ]
   }

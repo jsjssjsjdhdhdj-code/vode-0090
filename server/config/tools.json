@@ -9,7 +9,7 @@
       "minVersion": "22.0.0",
       "install": {
         "win32": {
-          "command": "winget install OpenJS.NodeJS.LTS",
+          "command": "winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements",
           "source": "winget (OpenJS Official LTS)",
           "requiresRestart": true,
           "manualHint": "قم بتنزيل Node.js LTS 22+ من https://nodejs.org ثم أعد تشغيل VideoShow Studio."
@@ -38,7 +38,7 @@
       "minVersion": "3.10.0",
       "install": {
         "win32": {
-          "command": "winget install Python.Python.3.12",
+          "command": "winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements",
           "source": "winget (Python Software Foundation)",
           "requiresRestart": true,
           "manualHint": "نزّل Python 3.12 من https://www.python.org مع تفعيل خيار Add Python to PATH."
@@ -67,7 +67,7 @@
       "minVersion": "6.0.0",
       "install": {
         "win32": {
-          "command": "winget install Gyan.FFmpeg",
+          "command": "winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements",
           "source": "winget (Gyan.FFmpeg)",
           "requiresRestart": true,
           "manualHint": "ثبّت FFmpeg عبر winget install Gyan.FFmpeg أو أضف مجلد bin إلى متغير البيئة PATH."
@@ -96,7 +96,7 @@
       "minVersion": "6.0.0",
       "install": {
         "win32": {
-          "command": "winget install Gyan.FFmpeg",
+          "command": "winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements",
           "source": "winget (يُثبّت تلقائياً مع FFmpeg)",
           "requiresRestart": true,
           "manualHint": "يأتي ffprobe مرفقاً مع حزمة FFmpeg. ثبّت Gyan.FFmpeg وتأكد من وجوده في PATH."

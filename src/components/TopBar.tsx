@@ -58,7 +58,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           onClick={onGoHome}
           aria-label="العودة إلى قائمة المشاريع"
-          className="flex items-center gap-2 rounded-lg py-1 px-1 transition-colors hover:opacity-90 min-w-0"
+          className="flex items-center gap-2 rounded-lg py-1 px-1 transition-colors hover:opacity-90 min-w-0 overflow-hidden"
         >
           <span
             className="w-8 h-8 rounded-lg flex items-center justify-center border shrink-0"
@@ -71,7 +71,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Clapperboard className="w-4 h-4" />
           </span>
           <span className="font-bold text-sm lg:text-base whitespace-nowrap truncate">
-            فيديو شو ستوديو<span className="hidden sm:inline"> · VideoShow Studio</span>
+            فيديو شو ستوديو
+            {!currentProjectName && (
+              <span className="hidden xl:inline font-normal opacity-80"> · VideoShow Studio</span>
+            )}
           </span>
         </button>
 
@@ -180,7 +183,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={onOpenUpdates}
-          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
+          aria-label="التحديثات"
+          className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             borderColor: 'var(--border-subtle)',
@@ -188,13 +192,14 @@ export const TopBar: React.FC<TopBarProps> = ({
           }}
         >
           <Download className="w-3.5 h-3.5" />
-          <span>التحديثات</span>
+          <span className="hidden md:inline">التحديثات</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenIssueReport}
-          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
+          aria-label="تقرير المشكلة"
+          className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             borderColor: 'var(--border-subtle)',
@@ -202,13 +207,14 @@ export const TopBar: React.FC<TopBarProps> = ({
           }}
         >
           <FileWarning className="w-3.5 h-3.5" />
-          <span>تقرير المشكلة</span>
+          <span className="hidden md:inline">تقرير المشكلة</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenLogs}
-          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
+          aria-label="السجل"
+          className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             borderColor: 'var(--border-subtle)',
@@ -216,13 +222,14 @@ export const TopBar: React.FC<TopBarProps> = ({
           }}
         >
           <FileText className="w-3.5 h-3.5" />
-          <span>السجل</span>
+          <span className="hidden md:inline">السجل</span>
         </button>
 
         <button
           type="button"
           onClick={() => onOpenSettings('general')}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
+          aria-label="الإعدادات"
+          className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-90"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             borderColor: 'var(--border-subtle)',
@@ -230,7 +237,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           }}
         >
           <Settings className="w-3.5 h-3.5" />
-          <span>الإعدادات</span>
+          <span className="hidden sm:inline">الإعدادات</span>
         </button>
       </div>
     </header>

@@ -125,11 +125,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             />
             <div className="space-y-1 text-sm">
               <p className="font-bold" style={{ color: 'var(--warn-text)' }}>
-                يوجد أدوات مطلوبة غير مكتملة:{' '}
+                تنبيه أدوات التصدير النهائي:{' '}
                 <bdi dir="ltr">{missingTools.map((t) => t.name).join(', ')}</bdi>
               </p>
               <p style={{ color: 'var(--text-secondary)' }}>
-                الدخول إلى خط الإنتاج مقفل مؤقتاً حتى تكتمل الأدوات الأساسية (<bdi dir="ltr">Node, Python, FFmpeg, FFprobe, HyperFrames</bdi>). الأدوات الاختيارية مثل <bdi dir="ltr">Manim, Auto-Editor</bdi> لا تمنع العمل.
+                يمكنك فتح المشاريع والعمل على الأفكار والسكربت الآن، بينما يتطلب الرندر والتصدير النهائي (الخطوة 6) اكتمال الأدوات الأساسية (<bdi dir="ltr">Node, Python, FFmpeg, FFprobe, HyperFrames</bdi>).
               </p>
             </div>
           </div>

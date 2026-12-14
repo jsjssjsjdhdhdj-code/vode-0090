@@ -17,6 +17,8 @@ export type ToolCheckState = 'found' | 'missing' | 'outdated' | 'removed';
 export interface DiscoveredCandidate {
   path: string;
   version: string;
+  probeCommand?: string;
+  rawOutput?: string;
 }
 
 export interface ToolBindingRecord {
@@ -47,6 +49,8 @@ export interface ToolCheckResult {
   version: string | null;
   minVersion: string;
   path: string | null;
+  probeCommand: string | null;
+  probeOutput: string | null;
   bound: boolean;
   boundAt: string | null;
   discoveredVersions: DiscoveredCandidate[];
@@ -65,6 +69,8 @@ export interface DoctorReport {
   checkedAt: string;
   platform: SupportedPlatform;
   osLabel: string;
+  isCloudPreview: boolean;
+  hostSummary: string;
   venvPath: string;
   venvExists: boolean;
   requiredHealthy: boolean;
@@ -197,22 +203,59 @@ function getAugmentedEnv(platform: SupportedPlatform): NodeJS.ProcessEnv {
   return env;
 }
 
+interface ProbeResult {
+  version: string;
+  rawOutput: string;
+  command: string;
+}
+
+function shouldUseShell(binaryPath: string): boolean {
+  return process.platform === 'win32' && /\.(cmd|bat)$/i.test(binaryPath);
+}
+
+function isWindowsStoreAliasStub(binPath: string, output: string): boolean {
+  if (/windowsapps/i.test(binPath)) return true;
+  if (/python was not found|microsoft store/i.test(output)) return true;
+  return false;
+}
+
 async function runBinaryVersion(
   binaryPath: string,
   args: string[],
   env: NodeJS.ProcessEnv
-): Promise<string | null> {
+): Promise<ProbeResult | null> {
+  const command = `${binaryPath} ${args.join(' ')}`.trim();
   try {
     const { stdout, stderr } = await execFileAsync(binaryPath, args, {
       env,
       cwd: process.cwd(),
       timeout: 5000,
-      shell: process.platform === 'win32',
+      shell: shouldUseShell(binaryPath),
     });
-    const parsed = parseVersion(`${stdout}\n${stderr}`);
-    return parsed ? parsed.raw : '0.0.1';
+    const combined = `${stdout}\n${stderr}`.trim();
+    if (!combined || isWindowsStoreAliasStub(binaryPath, combined)) {
+      return null;
+    }
+    const parsed = parseVersion(combined);
+    if (!parsed) {
+      return null;
+    }
+    const firstLine = combined.split(/\r?\n/)[0]?.trim().slice(0, 140) || parsed.raw;
+    return {
+      version: parsed.raw,
+      rawOutput: firstLine,
+      command,
+    };
   } catch {
     return null;
+  }
+}
+
+function resolveCanonicalPath(filePath: string): string {
+  try {
+    return fs.realpathSync(filePath);
+  } catch {
+    return path.resolve(filePath);
   }
 }
 
@@ -221,24 +264,29 @@ async function findAllPathsOnSystem(
   platform: SupportedPlatform,
   env: NodeJS.ProcessEnv
 ): Promise<string[]> {
-  const found = new Set<string>();
+  const seenCanonical = new Set<string>();
+  const uniquePaths: string[] = [];
   const venvBin = getVenvBinDir(platform);
 
-  for (const name of binaryNames) {
-    const venvCand = path.join(venvBin, platform === 'win32' ? `${name}.exe` : name);
-    if (fs.existsSync(venvCand)) {
-      found.add(venvCand);
+  const addCandidate = (p: string) => {
+    if (!p || !fs.existsSync(p)) return;
+    if (platform === 'win32' && /windowsapps/i.test(p)) return;
+    const canon = resolveCanonicalPath(p);
+    if (!seenCanonical.has(canon)) {
+      seenCanonical.add(canon);
+      uniquePaths.push(canon);
     }
+  };
+
+  for (const name of binaryNames) {
+    addCandidate(path.join(venvBin, platform === 'win32' ? `${name}.exe` : name));
 
     const finder = platform === 'win32' ? 'where' : 'which';
     const finderArgs = platform === 'win32' ? [name] : ['-a', name];
     try {
       const { stdout } = await execFileAsync(finder, finderArgs, { env, timeout: 4000 });
       for (const line of stdout.split(/\r?\n/)) {
-        const clean = line.trim();
-        if (clean && fs.existsSync(clean)) {
-          found.add(clean);
-        }
+        addCandidate(line.trim());
       }
     } catch {
       // Binary not found under this name
@@ -250,13 +298,12 @@ async function findAllPathsOnSystem(
     const nvmDir = path.join(os.homedir(), '.nvm', 'versions', 'node');
     if (fs.existsSync(nvmDir)) {
       for (const entry of fs.readdirSync(nvmDir)) {
-        const cand = path.join(nvmDir, entry, 'bin', 'node');
-        if (fs.existsSync(cand)) found.add(cand);
+        addCandidate(path.join(nvmDir, entry, 'bin', 'node'));
       }
     }
   }
 
-  return Array.from(found);
+  return uniquePaths;
 }
 
 function getCandidateBinaryConfig(
@@ -297,11 +344,27 @@ async function discoverCandidates(
 ): Promise<DiscoveredCandidate[]> {
   if (tool.id === 'hyperframes') {
     const localPkgPath = path.resolve(process.cwd(), 'node_modules', 'hyperframes', 'package.json');
-    const localBinPath = path.resolve(process.cwd(), 'node_modules', '.bin', 'hyperframes');
-    if (fs.existsSync(localPkgPath)) {
+    const localBinPath = path.resolve(
+      process.cwd(),
+      'node_modules',
+      '.bin',
+      platform === 'win32' ? 'hyperframes.cmd' : 'hyperframes'
+    );
+    if (fs.existsSync(localPkgPath) && fs.existsSync(localBinPath)) {
+      const probe = await runBinaryVersion(localBinPath, ['--version'], env);
       try {
         const pkg = JSON.parse(fs.readFileSync(localPkgPath, 'utf8')) as { version?: string };
-        return [{ path: localBinPath, version: pkg.version || '1.0.0' }];
+        const ver = probe?.version || pkg.version || '';
+        if (ver) {
+          return [
+            {
+              path: localBinPath,
+              version: ver,
+              probeCommand: `${localBinPath} --version`,
+              rawOutput: probe?.rawOutput || `hyperframes ${ver} (package.json)`,
+            },
+          ];
+        }
       } catch {
         // continue
       }
@@ -318,9 +381,14 @@ async function discoverCandidates(
       tool.id === 'manim' && path.basename(binPath).startsWith('manim')
         ? ['--version']
         : versionArgs;
-    const ver = await runBinaryVersion(binPath, args, env);
-    if (ver) {
-      candidates.push({ path: binPath, version: ver });
+    const probe = await runBinaryVersion(binPath, args, env);
+    if (probe) {
+      candidates.push({
+        path: binPath,
+        version: probe.version,
+        probeCommand: probe.command,
+        rawOutput: probe.rawOutput,
+      });
     }
   }
 
@@ -331,13 +399,20 @@ async function verifyBoundBinary(
   tool: ToolDefinition,
   boundPath: string,
   env: NodeJS.ProcessEnv
-): Promise<string | null> {
+): Promise<ProbeResult | null> {
   if (tool.id === 'hyperframes') {
     const localPkgPath = path.resolve(process.cwd(), 'node_modules', 'hyperframes', 'package.json');
-    if (!fs.existsSync(localPkgPath)) return null;
+    if (!fs.existsSync(localPkgPath) || !fs.existsSync(boundPath)) return null;
+    const probe = await runBinaryVersion(boundPath, ['--version'], env);
     try {
       const pkg = JSON.parse(fs.readFileSync(localPkgPath, 'utf8')) as { version?: string };
-      return pkg.version || '1.0.0';
+      const ver = probe?.version || pkg.version || '';
+      if (!ver) return null;
+      return {
+        version: ver,
+        rawOutput: probe?.rawOutput || `hyperframes ${ver} (package.json)`,
+        command: `${boundPath} --version`,
+      };
     } catch {
       return null;
     }
@@ -391,24 +466,26 @@ export async function runDoctorCheck(options?: {
 
     // Fast path: if already bound and not forcing full re-scan, verify existing binding directly
     if (existingBinding && !options?.forceScan) {
-      const verifiedVer = await verifyBoundBinary(tool, existingBinding.boundPath, env);
-      if (verifiedVer) {
-        const isOk = compareVersions(verifiedVer, tool.minVersion) >= 0;
+      const verified = await verifyBoundBinary(tool, existingBinding.boundPath, env);
+      if (verified) {
+        const isOk = compareVersions(verified.version, tool.minVersion) >= 0;
         results.push({
           ...base,
           status: isOk ? 'found' : 'outdated',
-          version: verifiedVer,
+          version: verified.version,
           path: existingBinding.boundPath,
+          probeCommand: verified.command,
+          probeOutput: verified.rawOutput,
           bound: true,
           boundAt: existingBinding.boundAt,
           discoveredVersions: existingBinding.discoveredVersions || [
-            { path: existingBinding.boundPath, version: verifiedVer },
+            { path: existingBinding.boundPath, version: verified.version },
           ],
           wasRemoved: false,
           previousBoundPath: null,
           errorDetail: isOk
             ? null
-            : `الإصدار المربوط (${verifiedVer}) أقدم من الحد الأدنى المطلوب (${tool.minVersion}).`,
+            : `الإصدار المربوط (${verified.version}) أقدم من الحد الأدنى المطلوب (${tool.minVersion}).`,
         });
         continue;
       }
@@ -463,6 +540,8 @@ export async function runDoctorCheck(options?: {
         status: isOk ? 'found' : 'outdated',
         version: newest.version,
         path: newest.path,
+        probeCommand: newest.probeCommand || `${newest.path} --version`,
+        probeOutput: newest.rawOutput || newest.version,
         bound: true,
         boundAt: now,
         discoveredVersions: candidates,
@@ -525,6 +604,8 @@ export async function runDoctorCheck(options?: {
       status: wasRemoved ? 'removed' : 'missing',
       version: null,
       path: null,
+      probeCommand: null,
+      probeOutput: null,
       bound: false,
       boundAt: null,
       discoveredVersions: [],
@@ -544,10 +625,22 @@ export async function runDoctorCheck(options?: {
     .filter((t) => t.required && t.status !== 'found')
     .map((t) => t.id);
 
+  const isCloudPreview = Boolean(
+    process.env.K_SERVICE ||
+      os.release().toLowerCase().includes('gvisor') ||
+      process.env.APP_URL?.includes('.run.app')
+  );
+  const hostName = os.hostname();
+  const hostSummary = isCloudPreview
+    ? `خادم معاينة سحابي (${process.env.K_SERVICE || (hostName === 'localhost' ? 'Linux Container' : hostName)})`
+    : `الجهاز المحلي (${hostName})`;
+
   return {
     checkedAt: new Date().toISOString(),
     platform,
     osLabel: getOsLabel(platform),
+    isCloudPreview,
+    hostSummary,
     venvPath: getVenvDir(),
     venvExists: fs.existsSync(getVenvDir()),
     requiredHealthy: missingRequiredIds.length === 0,
@@ -567,11 +660,17 @@ export function cancelInstallJob(jobId: string): boolean {
   return true;
 }
 
-async function findSystemPython(platform: SupportedPlatform, env: NodeJS.ProcessEnv): Promise<string | null> {
+async function findSystemPython(
+  platform: SupportedPlatform,
+  env: NodeJS.ProcessEnv
+): Promise<{ bin: string; prefixArgs: string[] } | null> {
   const candidates = platform === 'win32' ? ['python', 'py -3'] : ['python3', 'python'];
   for (const cand of candidates) {
-    const ver = await runBinaryVersion(cand.split(' ')[0], cand.includes('-3') ? ['-3', '--version'] : ['--version'], env);
-    if (ver) return cand;
+    const parts = cand.split(' ');
+    const bin = parts[0];
+    const prefixArgs = parts.slice(1);
+    const probe = await runBinaryVersion(bin, [...prefixArgs, '--version'], env);
+    if (probe?.version) return { bin, prefixArgs };
   }
   return null;
 }
@@ -638,7 +737,10 @@ export async function streamToolInstall(
       }
       callbacks.onOutput(`[venv] إنشاء بيئة Python افتراضية معزولة داخل ${venvDir} ...\n`, 'stdout');
       try {
-        await execFileAsync(sysPy.split(' ')[0], ['-m', 'venv', venvDir], { env, timeout: 20000 });
+        await execFileAsync(sysPy.bin, [...sysPy.prefixArgs, '-m', 'venv', venvDir], {
+          env,
+          timeout: 20000,
+        });
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         callbacks.onOutput(`[خطأ] فشل إنشاء .venv: ${msg}\n`, 'stderr');

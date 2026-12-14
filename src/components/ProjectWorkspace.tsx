@@ -15,6 +15,7 @@ import {
 import {
   BottomNotification,
   CleanScriptReport,
+  DoctorReport,
   IdeaCandidate,
   Project,
   StepId,
@@ -30,6 +31,7 @@ import {
 
 interface ProjectWorkspaceProps {
   project: Project;
+  doctorReport?: DoctorReport | null;
   onUpdateProject: (payload: {
     name?: string;
     currentStep?: StepId;
@@ -41,16 +43,19 @@ interface ProjectWorkspaceProps {
   onBackHome: () => void;
   onNotify: (item: Omit<BottomNotification, 'id' | 'timestamp'>) => void;
   onOpenAiSettings: () => void;
+  onOpenDoctorSettings?: () => void;
 }
 
 export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
   project,
+  doctorReport,
   onUpdateProject,
   onApproveStep,
   onRegenerateAffected,
   onBackHome,
   onNotify,
   onOpenAiSettings,
+  onOpenDoctorSettings,
 }) => {
   const [nameDraft, setNameDraft] = useState(project.name);
   const [ideaSource, setIdeaSource] = useState<'suggestions' | 'title' | 'script'>(
@@ -70,9 +75,17 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
   const [copiedClean, setCopiedClean] = useState(false);
 
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPatchRef = useRef<(Partial<Project['inputs']> & { name?: string }) | null>(null);
   const scriptTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
+    if (autosaveTimer.current) {
+      clearTimeout(autosaveTimer.current);
+      autosaveTimer.current = null;
+    }
+    pendingPatchRef.current = null;
+    setCandidates([]);
+    setCleanReport(null);
     setNameDraft(project.name);
     setIdeaSource(project.inputs.ideaSource);
     setNicheDraft(project.inputs.niche);
@@ -81,7 +94,16 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
     setRawScriptDraft(project.inputs.rawScript);
     setToneDraft(project.inputs.tone);
     setDurationDraft(project.inputs.targetDurationSec);
-  }, [project.id, project.updatedAt]);
+  }, [project.id]);
+
+  useEffect(() => {
+    return () => {
+      if (autosaveTimer.current) {
+        clearTimeout(autosaveTimer.current);
+        autosaveTimer.current = null;
+      }
+    };
+  }, []);
 
   const activeStep = project.currentStep;
   const activeStepIdx = STEP_META.findIndex((s) => s.id === activeStep);
@@ -90,20 +112,43 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
     (m) => project.steps[m.id].status === 'needs-review'
   );
 
+  const flushPendingAutosave = async () => {
+    if (autosaveTimer.current) {
+      clearTimeout(autosaveTimer.current);
+      autosaveTimer.current = null;
+    }
+    const patch = pendingPatchRef.current;
+    if (!patch) return;
+    pendingPatchRef.current = null;
+
+    const { name, ...inputsPatch } = patch;
+    const wasApproved = project.steps.inputs.approved;
+    await onUpdateProject({
+      name,
+      inputs: Object.keys(inputsPatch).length > 0 ? inputsPatch : undefined,
+      editedApprovedStep: wasApproved ? 'inputs' : undefined,
+    });
+  };
+
   const scheduleInputsAutosave = (
     nextValues: Partial<Project['inputs']> & { name?: string }
   ) => {
+    const sanitized = { ...nextValues };
+    if (sanitized.targetDurationSec !== undefined) {
+      sanitized.targetDurationSec = Math.min(
+        3600,
+        Math.max(15, Math.round(sanitized.targetDurationSec || 15))
+      );
+    }
+    pendingPatchRef.current = {
+      ...(pendingPatchRef.current || {}),
+      ...sanitized,
+    };
     if (autosaveTimer.current) {
       clearTimeout(autosaveTimer.current);
     }
-    const { name, ...inputsPatch } = nextValues;
     autosaveTimer.current = setTimeout(() => {
-      const wasApproved = project.steps.inputs.approved;
-      onUpdateProject({
-        name,
-        inputs: Object.keys(inputsPatch).length > 0 ? inputsPatch : undefined,
-        editedApprovedStep: wasApproved ? 'inputs' : undefined,
-      });
+      void flushPendingAutosave();
     }, 450);
   };
 
@@ -222,45 +267,66 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
   };
 
   const handleRunCleaner = async () => {
-    const res = await studioApi.cleanScript(rawScriptDraft);
-    setCleanReport(res.report);
-    await onUpdateProject({
-      inputs: {
-        cleanScript: res.report.cleanText,
-        cleanScriptApproved: false,
-      },
-    });
+    try {
+      await flushPendingAutosave();
+      const res = await studioApi.cleanScript(rawScriptDraft);
+      setCleanReport(res.report);
+      await onUpdateProject({
+        inputs: {
+          cleanScript: res.report.cleanText,
+          cleanScriptApproved: false,
+        },
+      });
+    } catch (err) {
+      notifyAiError(err);
+    }
   };
 
   const handleApproveCleanScript = async () => {
     const cleanText = cleanReport?.cleanText || rawScriptDraft.trim();
     if (!cleanText) return;
-    await onUpdateProject({
-      inputs: {
-        cleanScript: cleanText,
-        cleanScriptApproved: true,
-      },
-    });
-    onNotify({
-      severity: 'success',
-      title: 'تم اعتماد النص الصوتي النظيف بنجاح',
-    });
+    try {
+      await flushPendingAutosave();
+      await onUpdateProject({
+        inputs: {
+          cleanScript: cleanText,
+          cleanScriptApproved: true,
+        },
+      });
+      onNotify({
+        severity: 'success',
+        title: 'تم اعتماد النص الصوتي النظيف بنجاح',
+      });
+    } catch (err) {
+      notifyAiError(err);
+    }
   };
 
   const handleCopyClean = async () => {
     const text = cleanReport?.cleanText || project.inputs.cleanScript;
     if (!text) return;
-    await navigator.clipboard.writeText(text);
-    setCopiedClean(true);
-    setTimeout(() => setCopiedClean(false), 1800);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedClean(true);
+      setTimeout(() => setCopiedClean(false), 1800);
+    } catch {
+      onNotify({
+        severity: 'warn',
+        title: 'تعذّر النسخ التلقائي إلى الحافظة',
+        reason: 'المتصفح قيّد صلاحية الحافظة التلقائية.',
+        fix: 'حدّد النص النظيف واضغط Ctrl+C للنسخ.',
+      });
+    }
   };
 
   const handleSelectStep = async (targetStep: StepId) => {
     if (!isStepEnterable(project, targetStep)) return;
+    await flushPendingAutosave();
     await onUpdateProject({ currentStep: targetStep });
   };
 
   const handleContinue = async () => {
+    await flushPendingAutosave();
     if (activeStep === 'inputs' && !project.inputs.cleanScriptApproved) {
       onNotify({
         severity: 'warn',
@@ -268,6 +334,16 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
         reason: 'المسار يتطلب تنظيف السكربت من الأسطر الفارغة والرموز لضمان نطق خارجي سليم.',
         fix: 'اضغط «تنظيف وفحص النطق الصوتي» ثم «اعتماد النص النظيف» قبل المتابعة.',
       });
+      return;
+    }
+    if (activeStep === 'export' && doctorReport && !doctorReport.requiredHealthy) {
+      onNotify({
+        severity: 'error',
+        title: 'أدوات التصيير والتصدير غير مكتملة',
+        reason: `يتطلب التصدير النهائي اكتمال: ${doctorReport.missingRequiredIds.join('، ')}`,
+        fix: 'افتح الإعدادات ← الأدوات (Doctor) لاستكمال التثبيت ثم أعد المحاولة.',
+      });
+      onOpenDoctorSettings?.();
       return;
     }
     setBusy(true);
@@ -279,6 +355,7 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
   };
 
   const handleBack = async () => {
+    await flushPendingAutosave();
     if (activeStepIdx <= 0) {
       onBackHome();
       return;
@@ -872,6 +949,34 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
                   </span>
                 </div>
               </div>
+
+              {activeStep === 'export' && doctorReport && !doctorReport.requiredHealthy && (
+                <div
+                  role="alert"
+                  className="rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                  style={{
+                    backgroundColor: 'var(--warn-bg)',
+                    borderColor: 'var(--warn-border)',
+                  }}
+                >
+                  <p style={{ color: 'var(--warn-text)' }}>
+                    يتطلب التصدير النهائي اكتمال: <bdi dir="ltr">{doctorReport.missingRequiredIds.join(', ')}</bdi>
+                  </p>
+                  {onOpenDoctorSettings && (
+                    <button
+                      type="button"
+                      onClick={onOpenDoctorSettings}
+                      className="px-3 py-1.5 rounded-lg font-semibold"
+                      style={{
+                        backgroundColor: 'var(--accent-primary)',
+                        color: 'var(--accent-contrast)',
+                      }}
+                    >
+                      فتح الأدوات (Doctor)
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </section>

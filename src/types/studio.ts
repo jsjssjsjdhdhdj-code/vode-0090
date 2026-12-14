@@ -68,6 +68,8 @@ export interface Project {
 export interface DiscoveredCandidate {
   path: string;
   version: string;
+  probeCommand?: string;
+  rawOutput?: string;
 }
 
 export interface DoctorAlertNotification {
@@ -90,6 +92,8 @@ export interface ToolCheckResult {
   version: string | null;
   minVersion: string;
   path: string | null;
+  probeCommand: string | null;
+  probeOutput: string | null;
   bound: boolean;
   boundAt: string | null;
   discoveredVersions: DiscoveredCandidate[];
@@ -108,6 +112,8 @@ export interface DoctorReport {
   checkedAt: string;
   platform: 'win32' | 'darwin' | 'linux';
   osLabel: string;
+  isCloudPreview: boolean;
+  hostSummary: string;
   venvPath: string;
   venvExists: boolean;
   requiredHealthy: boolean;

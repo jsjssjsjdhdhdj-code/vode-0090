@@ -17,6 +17,12 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   const [name, setName] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (!open) {
+      setValidationError(null);
+    }
+  }, [open]);
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -73,7 +79,10 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               type="text"
               autoFocus
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
               placeholder="مثال: قصة فيصل والمليونيرات"
               className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
               style={{

@@ -11,6 +11,8 @@ import {
   Check,
   Link2,
   ScanSearch,
+  Unlink,
+  Server,
 } from 'lucide-react';
 import { DoctorReport, ToolCheckResult } from '../types/studio';
 import { studioApi } from '../utils/api';
@@ -32,6 +34,8 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
 }) => {
   const [confirmTool, setConfirmTool] = useState<ToolCheckResult | null>(null);
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [unbindingId, setUnbindingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [installingTool, setInstallingTool] = useState<ToolCheckResult | null>(null);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
@@ -61,6 +65,21 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
       setTimeout(() => setCopiedCmd(false), 1800);
     } catch {
       // Clipboard blocked
+    }
+  };
+
+  const handleUnbind = async (toolId: string) => {
+    setUnbindingId(toolId);
+    setActionError(null);
+    try {
+      const res = await studioApi.unbindTool(toolId);
+      onReportUpdated(res.report);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'تعذّر فك ربط الأداة وإعادة فحصها.'
+      );
+    } finally {
+      setUnbindingId(null);
     }
   };
 
@@ -194,11 +213,11 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <h3 className="text-base font-bold">فاحص ورابط الأدوات التلقائي (Doctor)</h3>
+          <h3 className="text-base font-bold">فاحص ورابط الأدوات الحقيقي (Doctor)</h3>
           {report && (
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              النظام: {report.osLabel} · بيئة Python المعزولة (.venv):{' '}
-              {report.venvExists ? 'مُنشأة وجاهزة' : 'تُنشأ تلقائياً عند تثبيت أدوات Python'}
+              بيئة الخادم: {report.hostSummary} · النظام: {report.osLabel} · بيئة Python المعزولة (.venv):{' '}
+              {report.venvExists ? 'مُنشأة وجاهزة' : 'تُنشأ تلقائياً عند التثبيت'}
             </p>
           )}
         </div>
@@ -215,7 +234,7 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
             }}
           >
             <ScanSearch className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>{loading ? 'جارٍ الفحص والربط...' : 'فحص وربط الأدوات تلقائياً'}</span>
+            <span>{loading ? 'جارٍ الفحص الفعلي...' : 'فحص وربط الأدوات تلقائياً'}</span>
           </button>
 
           <button
@@ -235,9 +254,45 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
         </div>
       </div>
 
+      {report?.isCloudPreview && (
+        <div
+          role="note"
+          className="rounded-xl border p-3.5 text-xs leading-relaxed flex items-start gap-2.5"
+          style={{
+            backgroundColor: 'var(--warn-bg)',
+            borderColor: 'var(--warn-border)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <Server className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--warn-text)' }} />
+          <div>
+            <p className="font-bold" style={{ color: 'var(--warn-text)' }}>
+              تنبيه مهم: أنت تشاهد الآن المعاينة السحابية وليست بيئة جهازك المحلي
+            </p>
+            <p className="mt-1" style={{ color: 'var(--text-secondary)' }}>
+              المتصفح لا يستطيع فحص برامج جهازك مباشرة؛ الفحص بالأسفل يفحص فعلياً خادم Linux السحابي للمعاينة ({report.osLabel}). لفحص وربط الأدوات المثبتة على جهازك أنت (Windows/Mac/Linux)، شغّل المشروع محلياً عبر <bdi dir="ltr" className="font-mono-code font-semibold">Run.bat</bdi> أو <bdi dir="ltr" className="font-mono-code font-semibold">run.sh</bdi>.
+            </p>
+          </div>
+        </div>
+      )}
+
       <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-        عند وجود أكثر من تحديث لنفس الأداة على جهازك، يختار VideoShow Studio أحدث إصدار تلقائياً ويربط نفسه به بشكل دائم في <span className="font-mono-code">data/tool-bindings.json</span>. إذا حُذفت أداة مربوطة لاحقاً سيظهر لك إشعار فوري بالعربية أسفل الشاشة.
+        ينفذ VideoShow Studio أمر التحقق الفعلي لكل أداة على نظام الخادم ويختار أحدث إصدار ثم يحفظ الربط في <span className="font-mono-code">data/tool-bindings.json</span>. إذا حُذفت أداة مربوطة لاحقاً سيظهر لك إشعار فوري بالعربية أسفل الشاشة.
       </p>
+
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-xl border p-3 text-xs"
+          style={{
+            backgroundColor: 'var(--danger-bg)',
+            borderColor: 'var(--danger-border)',
+            color: 'var(--danger-text)',
+          }}
+        >
+          {actionError}
+        </div>
+      )}
 
       {/* Tools Table */}
       <div
@@ -259,7 +314,7 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
               <th className="py-3 px-3 font-semibold">الأداة</th>
               <th className="py-3 px-3 font-semibold">الحالة والربط</th>
               <th className="py-3 px-3 font-semibold">الإصدار</th>
-              <th className="py-3 px-3 font-semibold">المسار المربوط</th>
+              <th className="py-3 px-3 font-semibold">المسار ونتيجة الفحص الفعلي</th>
               <th className="py-3 px-3 font-semibold">الإجراء</th>
             </tr>
           </thead>
@@ -296,30 +351,65 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
                     </div>
                   )}
                 </td>
-                <td className="py-3 px-3 align-top min-w-[170px] max-w-[230px]">
+                <td className="py-3 px-3 align-top min-w-[200px] max-w-[290px]">
                   {tool.path ? (
-                    <span
-                      dir="ltr"
-                      className="inline-block text-left font-mono-code text-[11px] break-all"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {tool.path}
-                    </span>
+                    <div className="space-y-1">
+                      <span
+                        dir="ltr"
+                        className="block text-left font-mono-code text-[11px] break-all"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {tool.path}
+                      </span>
+                      {tool.probeCommand && tool.probeOutput && (
+                        <div
+                          dir="ltr"
+                          className="text-left font-mono-code text-[10px] rounded-md px-2 py-1 border break-all"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          <div>$ {tool.probeCommand}</div>
+                          <div style={{ color: 'var(--success-text)' }}>→ {tool.probeOutput}</div>
+                        </div>
+                      )}
+                    </div>
                   ) : tool.wasRemoved && tool.previousBoundPath ? (
                     <span className="text-[11px]" style={{ color: 'var(--danger-text)' }}>
                       حُذف من: <bdi dir="ltr">{tool.previousBoundPath}</bdi>
                     </span>
                   ) : (
                     <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      غير متوفر
+                      لم يُعثر على ملف تنفيذي على الخادم الحالي
                     </span>
                   )}
                 </td>
                 <td className="py-3 px-3 align-top whitespace-nowrap">
                   {tool.status === 'found' ? (
-                    <span className="text-xs font-semibold" style={{ color: 'var(--success-text)' }}>
-                      مربوط ✓
-                    </span>
+                    <div className="flex flex-col items-start gap-1.5">
+                      <span className="text-xs font-semibold" style={{ color: 'var(--success-text)' }}>
+                        مربوط ✓
+                      </span>
+                      {tool.bound && (
+                        <button
+                          type="button"
+                          onClick={() => handleUnbind(tool.id)}
+                          disabled={unbindingId === tool.id}
+                          aria-label={`فك ربط ${tool.name}`}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px]"
+                          style={{
+                            backgroundColor: 'var(--bg-elevated)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          <Unlink className="w-3 h-3" />
+                          <span>{unbindingId === tool.id ? '...' : 'فك الربط'}</span>
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     <button
                       type="button"

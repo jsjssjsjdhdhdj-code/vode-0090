@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  clearAiResponseCache,
   diagnoseToolOrPipelineError,
+  fetchOpenAiCompatibleModels,
   generateIdeaSuggestions,
   generateScriptWithAi,
   inferProviderFromConfig,
@@ -44,12 +46,12 @@ aiRouter.post('/test', async (req, res) => {
     res.status(400).json({
       error: 'فشل الاتصال بمزود الذكاء الاصطناعي',
       reason: msg,
-      fix: 'تأكد من صحة مفتاح الـ API ورابط OpenAI Base URL، ثم أعد المحاولة.',
+      fix: 'تأكد من صحة مفتاح الـ API ورابط OpenAI Base URL (وتوفر مفتاح مزوّد نشط في لوحة البروكسي)، ثم أعد المحاولة.',
     });
   }
 });
 
-aiRouter.put('/config', (req, res) => {
+aiRouter.put('/config', async (req, res) => {
   const bodySchema = z.object({
     provider: z.enum(['gemini', 'claude', 'openai-compatible']).optional(),
     apiKey: z.string().optional(),
@@ -77,10 +79,28 @@ aiRouter.put('/config', (req, res) => {
         ? parsed.data.apiKey.trim()
         : currentSettings.ai.apiKey;
 
-    const cleanBaseUrl = parsed.data.baseUrl.trim();
+    let cleanBaseUrl = parsed.data.baseUrl.trim();
     const inferred = inferProviderFromConfig(nextKey, cleanBaseUrl);
     const provider = parsed.data.provider ?? inferred.provider;
-    const textModel = parsed.data.textModel?.trim() || inferred.textModel;
+    let textModel = parsed.data.textModel?.trim() || inferred.textModel;
+
+    if (provider === 'openai-compatible' && (cleanBaseUrl || nextKey)) {
+      try {
+        const discovered = await fetchOpenAiCompatibleModels(
+          cleanBaseUrl || inferred.baseUrl,
+          nextKey
+        );
+        if (discovered.resolvedBaseUrl && cleanBaseUrl) {
+          cleanBaseUrl = discovered.resolvedBaseUrl;
+        }
+        if (!parsed.data.textModel && discovered.models.length > 0) {
+          textModel = discovered.models[0];
+        }
+      } catch {
+        // Keep inferred defaults if /models probe is unavailable
+      }
+    }
+
     const visionModel = parsed.data.visionModel?.trim() || textModel;
     const imageModel =
       parsed.data.imageModel?.trim() ||
@@ -97,10 +117,11 @@ aiRouter.put('/config', (req, res) => {
         hasApiKey: nextKey.length > 0,
       },
     });
+    clearAiResponseCache();
     appendLog({
       level: 'info',
       module: 'aiBrain',
-      message: `تم حفظ إعدادات ربط API (${updated.ai.provider})`,
+      message: `تم حفظ إعدادات ربط API (${updated.ai.provider} / ${updated.ai.textModel})`,
     });
     res.json({
       ok: true,

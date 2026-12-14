@@ -31,9 +31,10 @@ if errorlevel 1 (
   )
 )
 
-for /f "tokens=1 delims=." %%a in ('node -v') do set NODE_RAW=%%a
-set NODE_MAJOR=%NODE_RAW:v=%
-if %NODE_MAJOR% LSS 22 (
+set "NODE_RAW="
+for /f "tokens=1 delims=." %%a in ('node -v 2^>nul') do set "NODE_RAW=%%a"
+set "NODE_MAJOR=%NODE_RAW:v=%"
+if defined NODE_MAJOR if %NODE_MAJOR% LSS 22 (
   echo [تحذير] إصدار Node.js الحالي أقدم من 22.0.0. جارٍ التحديث التلقائي عبر winget...
   where winget >nul 2>&1
   if not errorlevel 1 (

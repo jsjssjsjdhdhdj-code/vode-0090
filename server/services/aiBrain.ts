@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { GoogleGenAI } from '@google/genai';
 import { z, ZodType } from 'zod';
-import { loadSettings } from './settingsStorage.js';
+import { loadSettings, saveSettings } from './settingsStorage.js';
 import { appendLog } from './logs.js';
 
 export type AiProviderKind = 'gemini' | 'claude' | 'openai-compatible';
@@ -27,10 +27,22 @@ export interface AiProvider {
 
 const responseCache = new Map<string, string>();
 
-function makeCacheKey(provider: string, opts: AiGenerateOptions): string {
+export function clearAiResponseCache(): void {
+  responseCache.clear();
+}
+
+function makeCacheKey(provider: string, baseUrl: string, opts: AiGenerateOptions): string {
   const hash = crypto
     .createHash('sha256')
-    .update(JSON.stringify({ provider, model: opts.model, sys: opts.systemInstruction, p: opts.prompt }))
+    .update(
+      JSON.stringify({
+        provider,
+        baseUrl,
+        model: opts.model,
+        sys: opts.systemInstruction,
+        p: opts.prompt,
+      })
+    )
     .digest('hex');
   return hash;
 }
@@ -84,6 +96,83 @@ class GeminiProvider implements AiProvider {
   }
 }
 
+function normalizeOpenAiBaseUrl(rawUrl: string): string {
+  let clean = (rawUrl || 'https://api.openai.com/v1').trim().replace(/\/+$/, '');
+  clean = clean.replace(/\/chat\/completions$/i, '').replace(/\/models$/i, '');
+  return clean || 'https://api.openai.com/v1';
+}
+
+function isNonChatModelId(id: string): boolean {
+  return /(embedding|whisper|tts|dall-e|moderation|rerank|bge-|text-embedding|audio-preview|realtime|transcribe)/i.test(
+    id
+  );
+}
+
+function rankChatModel(id: string): number {
+  const lower = id.toLowerCase();
+  if (lower.includes('gpt-4o-mini')) return 10;
+  if (lower.includes('gemini-4') || lower.includes('gemini-2.5-flash') || lower.includes('gemini-flash'))
+    return 12;
+  if (lower.includes('gpt-4o') || lower.includes('gpt-4.1')) return 15;
+  if (lower.includes('claude-sonnet') || lower.includes('claude-3')) return 18;
+  if (lower.includes('deepseek-chat') || lower.includes('deepseek')) return 20;
+  if (lower.includes('qwen') || lower.includes('llama')) return 25;
+  if (lower.includes('gemini')) return 30;
+  if (lower.includes('gpt')) return 35;
+  return 50;
+}
+
+export async function fetchOpenAiCompatibleModels(
+  rawBaseUrl: string,
+  apiKey: string
+): Promise<{ models: string[]; resolvedBaseUrl: string }> {
+  const base = normalizeOpenAiBaseUrl(rawBaseUrl);
+  const candidates = base.endsWith('/v1') ? [base] : [base, `${base}/v1`];
+
+  for (const cand of candidates) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(`${cand}/models`, {
+        method: 'GET',
+        signal: controller.signal,
+        headers: {
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+        },
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 220)}`);
+        }
+        continue;
+      }
+      const payload = (await res.json()) as {
+        data?: Array<{ id?: string }>;
+        models?: Array<{ id?: string; name?: string }>;
+      };
+      const rawList = Array.isArray(payload?.data)
+        ? payload.data.map((m) => m.id || '')
+        : Array.isArray(payload?.models)
+          ? payload.models.map((m) => m.id || m.name || '')
+          : [];
+      const chatModels = Array.from(
+        new Set(rawList.map((s) => s.trim()).filter((id) => id && !isNonChatModelId(id)))
+      ).sort((a, b) => rankChatModel(a) - rankChatModel(b));
+
+      return { models: chatModels, resolvedBaseUrl: cand };
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith('HTTP 40')) {
+        throw err;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return { models: [], resolvedBaseUrl: base };
+}
+
 class OpenAiCompatibleProvider implements AiProvider {
   public readonly kind: AiProviderKind = 'openai-compatible';
   private readonly apiKey: string;
@@ -91,15 +180,14 @@ class OpenAiCompatibleProvider implements AiProvider {
 
   constructor(apiKey: string, baseUrl: string) {
     this.apiKey = apiKey;
-    const clean = (baseUrl || 'https://api.openai.com/v1').trim().replace(/\/+$/, '');
-    this.baseUrl = clean;
+    this.baseUrl = normalizeOpenAiBaseUrl(baseUrl);
   }
 
-  async generateText(opts: AiGenerateOptions): Promise<string> {
+  private async postCompletion(opts: AiGenerateOptions, useJsonMode: boolean): Promise<Response> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30000);
     try {
-      const res = await fetch(`${this.baseUrl}/chat/completions`, {
+      return await fetch(`${this.baseUrl}/chat/completions`, {
         method: 'POST',
         signal: controller.signal,
         headers: {
@@ -112,22 +200,45 @@ class OpenAiCompatibleProvider implements AiProvider {
             { role: 'system', content: opts.systemInstruction },
             { role: 'user', content: opts.prompt },
           ],
-          ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
+          ...(useJsonMode ? { response_format: { type: 'json_object' } } : {}),
         }),
       });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`OpenAI-Compatible HTTP ${res.status}: ${errText.slice(0, 300)}`);
-      }
-
-      const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      return data.choices?.[0]?.message?.content ?? '';
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async generateText(opts: AiGenerateOptions): Promise<string> {
+    let res = await this.postCompletion(opts, Boolean(opts.jsonMode));
+    if (!res.ok && opts.jsonMode && res.status === 400) {
+      const errText = await res.text();
+      if (/response_format|json_object|unsupported/i.test(errText)) {
+        res = await this.postCompletion(opts, false);
+      } else {
+        throw new Error(`OpenAI-Compatible HTTP ${res.status}: ${errText.slice(0, 300)}`);
+      }
+    }
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`OpenAI-Compatible HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{
+        message?: {
+          content?: string | Array<{ type?: string; text?: string }>;
+        };
+      }>;
+    };
+    const rawContent = data.choices?.[0]?.message?.content;
+    if (Array.isArray(rawContent)) {
+      return rawContent
+        .map((part) => (typeof part?.text === 'string' ? part.text : ''))
+        .join('')
+        .trim();
+    }
+    return rawContent ?? '';
   }
 }
 
@@ -194,17 +305,18 @@ export function inferProviderFromConfig(
   const cleanKey = (apiKey || '').trim();
 
   if (cleanUrl) {
-    if (cleanUrl.includes('anthropic.com')) {
-      return { provider: 'claude', baseUrl: cleanUrl, textModel: 'claude-sonnet-4-20250514' };
+    const normalized = normalizeOpenAiBaseUrl(cleanUrl);
+    if (normalized.includes('anthropic.com')) {
+      return { provider: 'claude', baseUrl: normalized, textModel: 'claude-sonnet-4-20250514' };
     }
-    if (cleanUrl.includes('generativelanguage.googleapis.com')) {
+    if (normalized.includes('generativelanguage.googleapis.com')) {
       return {
         provider: 'openai-compatible',
-        baseUrl: cleanUrl,
+        baseUrl: normalized,
         textModel: 'gemini-4-hydrogen',
       };
     }
-    return { provider: 'openai-compatible', baseUrl: cleanUrl, textModel: 'gpt-4o-mini' };
+    return { provider: 'openai-compatible', baseUrl: normalized, textModel: 'gpt-4o-mini' };
   }
 
   if (cleanKey.startsWith('sk-ant-')) {
@@ -238,7 +350,11 @@ export function resolveActiveAiConfig(override?: Partial<AiProviderConfig> & { t
   const envKey = rawEnvKey && rawEnvKey !== 'MY_GEMINI_API_KEY' ? rawEnvKey : '';
   const apiKey = effectiveKeyCandidate || envKey;
   const baseUrl = inferred.baseUrl;
-  const textModel = override?.textModel || inferred.textModel;
+  const savedMatchesUrl =
+    Boolean(settings.ai.textModel) &&
+    normalizeOpenAiBaseUrl(settings.ai.baseUrl || '') === normalizeOpenAiBaseUrl(baseUrl || '') &&
+    settings.ai.provider === provider;
+  const textModel = override?.textModel || (savedMatchesUrl ? settings.ai.textModel : inferred.textModel);
   const userConfigured = Boolean(savedKey || (baseUrl && baseUrl.trim().length > 0));
 
   return { provider, apiKey, baseUrl, textModel, userConfigured };
@@ -261,9 +377,9 @@ export async function generateValidatedJson<T>(params: {
     );
   }
 
-  const provider = params.providerOverride ?? createAiProvider(cfg);
-  const model = params.model || cfg.textModel;
-  const cacheKey = makeCacheKey(provider.kind, {
+  let provider = params.providerOverride ?? createAiProvider(cfg);
+  let model = params.model || cfg.textModel;
+  const cacheKey = makeCacheKey(provider.kind, cfg.baseUrl, {
     model,
     systemInstruction: params.systemInstruction,
     prompt: params.prompt,
@@ -278,6 +394,8 @@ export async function generateValidatedJson<T>(params: {
   let currentPrompt = params.prompt;
   const attempts = Math.max(1, params.maxAttempts ?? 3);
   const timeoutMs = params.timeoutMs ?? 35000;
+  let fallbackModels: string[] | null = null;
+  let fallbackIdx = 0;
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
@@ -299,6 +417,29 @@ export async function generateValidatedJson<T>(params: {
       return validated;
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
+
+      // If OpenAI-compatible gateway rejects the current model (503/404/no_providers), probe /models and switch
+      if (
+        !params.providerOverride &&
+        cfg.provider === 'openai-compatible' &&
+        /HTTP (404|503)|no_providers|model.*not found/i.test(lastError)
+      ) {
+        try {
+          if (!fallbackModels) {
+            const discovered = await fetchOpenAiCompatibleModels(cfg.baseUrl, cfg.apiKey);
+            fallbackModels = discovered.models.filter((m) => m !== model);
+            if (discovered.resolvedBaseUrl !== cfg.baseUrl) {
+              provider = createAiProvider({ ...cfg, baseUrl: discovered.resolvedBaseUrl });
+            }
+          }
+          if (fallbackModels && fallbackIdx < fallbackModels.length) {
+            model = fallbackModels[fallbackIdx++];
+          }
+        } catch {
+          // keep current model
+        }
+      }
+
       currentPrompt = `${params.prompt}\n\nتنبيه: فشلت المحاولة السابقة بسبب خطأ التحقق التالي، أصلحه وأرجع JSON مطابقاً للمخطط فقط:\n${lastError}`;
       if (attempt < attempts) {
         await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt - 1)));
@@ -321,6 +462,88 @@ export async function testAiConnection(override?: {
   }
 
   const started = Date.now();
+
+  if (cfg.provider === 'openai-compatible') {
+    const discovered = await fetchOpenAiCompatibleModels(cfg.baseUrl, cfg.apiKey);
+    const provider = createAiProvider({
+      ...cfg,
+      baseUrl: discovered.resolvedBaseUrl,
+    });
+
+    const candidateModels = Array.from(
+      new Set([
+        ...discovered.models.slice(0, 5),
+        ...(discovered.models.length === 0 ? [cfg.textModel] : []),
+      ])
+    );
+
+    let lastErr = 'لم يُعثر على موديل نشط على الخادم';
+    for (const candidateModel of candidateModels) {
+      try {
+        const reply = await provider.generateText({
+          model: candidateModel,
+          systemInstruction: 'أجب بعبارة قصيرة بالعربية: تم الاتصال بنجاح',
+          prompt: 'ping',
+          jsonMode: false,
+          timeoutMs: 8000,
+        });
+        const cleanReply = reply.trim().slice(0, 120) || 'تم الاتصال بنجاح';
+        const latencyMs = Date.now() - started;
+
+        // Persist working discovered model when testing the currently saved endpoint
+        const saved = loadSettings();
+        const hasSavedUrl = Boolean(saved.ai.baseUrl?.trim());
+        const savedNorm = hasSavedUrl ? normalizeOpenAiBaseUrl(saved.ai.baseUrl) : '';
+        const testedNorm = normalizeOpenAiBaseUrl(cfg.baseUrl);
+        if (
+          hasSavedUrl &&
+          (savedNorm === testedNorm || savedNorm === discovered.resolvedBaseUrl)
+        ) {
+          saveSettings({
+            ai: {
+              ...saved.ai,
+              provider: 'openai-compatible',
+              baseUrl: discovered.resolvedBaseUrl,
+              textModel: candidateModel,
+              visionModel: candidateModel,
+            },
+          });
+        }
+
+        appendLog({
+          level: 'info',
+          module: 'aiBrain',
+          message: `نجح اختبار الاتصال (${discovered.resolvedBaseUrl}) عبر الموديل ${candidateModel} خلال ${latencyMs}ms`,
+        });
+
+        return {
+          ok: true,
+          provider: 'openai-compatible',
+          model: candidateModel,
+          reply: cleanReply,
+          latencyMs,
+        };
+      } catch (err) {
+        lastErr = err instanceof Error ? err.message : String(err);
+        if (/HTTP (401|403)/.test(lastErr)) {
+          throw new Error(`مفتاح الـ API غير صالح أو مرفوض من الخادم (${lastErr}).`);
+        }
+      }
+    }
+
+    if (/no_providers|All models exhausted|503/i.test(lastErr)) {
+      const listHint =
+        discovered.models.length > 0
+          ? `الموديلات المكتشفة في الخادم (${discovered.models.slice(0, 5).join(', ')})`
+          : 'لم يَعرض الخادم موديلات نشطة';
+      throw new Error(
+        `خادم الـ OpenAI Base URL متصل، لكنه أعاد خطأ 503 لأنه لا يوجد مفتاح مزود فعّال مضاف داخل لوحة الخادم/البروكسي نفسها (${listHint}). التفاصيل: ${lastErr}`
+      );
+    }
+
+    throw new Error(lastErr);
+  }
+
   const provider = createAiProvider(cfg);
   const PingSchema = z.object({
     status: z.string(),

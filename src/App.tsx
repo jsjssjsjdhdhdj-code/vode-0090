@@ -212,28 +212,7 @@ export default function App() {
     }
   };
 
-  const ensureToolsHealthyOrWarn = (): boolean => {
-    if (doctorReport && !doctorReport.requiredHealthy) {
-      const errDetails: StructuredAppError = {
-        error: 'تعذّر الدخول إلى خط الإنتاج لأن بعض الأدوات المطلوبة مفقودة أو قديمة',
-        reason: `الأدوات غير المكتملة: ${doctorReport.missingRequiredIds.join('، ')}`,
-        fix: 'افتح الإعدادات ← الأدوات (Doctor) واضغط «فحص وربط الأدوات تلقائياً» أو ثبّت الأدوات الناقصة.',
-      };
-      setErrorBanner(errDetails);
-      pushBottomNotification({
-        severity: 'error',
-        title: errDetails.error,
-        reason: errDetails.reason,
-        fix: errDetails.fix,
-      });
-      setSettingsModal({ open: true, tab: 'tools' });
-      return false;
-    }
-    return true;
-  };
-
   const handleOpenProject = (project: Project) => {
-    if (!ensureToolsHealthyOrWarn()) return;
     setErrorBanner(null);
     setActiveProject(project);
     setSaveState('saved');
@@ -245,12 +224,9 @@ export default function App() {
       const res = await studioApi.createProject(name);
       setProjects((prev) => [res.project, ...prev]);
       setNewProjectOpen(false);
-      if (!doctorReport || doctorReport.requiredHealthy) {
-        setActiveProject(res.project);
-        setSaveState('saved');
-      } else {
-        ensureToolsHealthyOrWarn();
-      }
+      setErrorBanner(null);
+      setActiveProject(res.project);
+      setSaveState('saved');
     } catch (err) {
       reportError(err);
     } finally {
@@ -265,12 +241,9 @@ export default function App() {
         const filtered = prev.filter((p) => p.id !== res.project.id);
         return [res.project, ...filtered];
       });
-      if (!doctorReport || doctorReport.requiredHealthy) {
-        setActiveProject(res.project);
-        setSaveState('saved');
-      } else {
-        ensureToolsHealthyOrWarn();
-      }
+      setErrorBanner(null);
+      setActiveProject(res.project);
+      setSaveState('saved');
     } catch (err) {
       reportError(err);
     }
@@ -358,7 +331,7 @@ export default function App() {
         onOpenIssueReport={() => setIssueReportOpen(true)}
         onOpenLogs={() => setLogsOpen(true)}
         onOpenSettings={(tab = 'general') =>
-          setSettingsModal({ open: true, tab: tab === 'tools' ? 'tools' : 'ai' })
+          setSettingsModal({ open: true, tab })
         }
       />
 
@@ -371,6 +344,7 @@ export default function App() {
       {activeProject ? (
         <ProjectWorkspace
           project={activeProject}
+          doctorReport={doctorReport}
           onUpdateProject={handleUpdateActiveProject}
           onApproveStep={handleApproveStep}
           onRegenerateAffected={handleRegenerateAffected}
@@ -380,6 +354,7 @@ export default function App() {
           }}
           onNotify={pushBottomNotification}
           onOpenAiSettings={() => setSettingsModal({ open: true, tab: 'ai' })}
+          onOpenDoctorSettings={() => setSettingsModal({ open: true, tab: 'tools' })}
         />
       ) : (
         <HomeView

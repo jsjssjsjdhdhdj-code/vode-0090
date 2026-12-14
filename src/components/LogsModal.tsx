@@ -14,22 +14,28 @@ export const LogsModal: React.FC<LogsModalProps> = ({ open, projectId, onClose }
   const [level, setLevel] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await studioApi.getLogs({ projectId, level, search });
       setLogs(res.logs);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذّر تحميل السجل من الخادم المحلي.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (open) {
-      load();
-    }
-  }, [open, level, projectId]);
+    if (!open) return;
+    const timer = setTimeout(() => {
+      void load();
+    }, search ? 200 : 0);
+    return () => clearTimeout(timer);
+  }, [open, level, projectId, search]);
 
   if (!open) return null;
 
@@ -119,6 +125,19 @@ export const LogsModal: React.FC<LogsModalProps> = ({ open, projectId, onClose }
         </div>
 
         <div className="p-4 overflow-y-auto flex-1 space-y-2">
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border p-3 text-xs"
+              style={{
+                backgroundColor: 'var(--danger-bg)',
+                borderColor: 'var(--danger-border)',
+                color: 'var(--danger-text)',
+              }}
+            >
+              {error}
+            </div>
+          )}
           {logs.length === 0 ? (
             <p className="text-center text-sm py-8" style={{ color: 'var(--text-muted)' }}>
               لا توجد سجلات مطابقة للفلتر الحالي.

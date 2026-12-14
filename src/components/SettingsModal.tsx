@@ -98,9 +98,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         apiKey: aiKey.trim() || undefined,
         baseUrl: aiBaseUrl.trim(),
       });
+      await onSettingsReload();
       setAiFeedback({
         ok: true,
-        title: 'نجح الاتصال بالـ API بنجاح',
+        title: `نجح الاتصال بنجاح (${res.model})`,
         detail: `الرد: "${res.reply}" · زمن الاستجابة: ${res.latencyMs}ms`,
       });
     } catch (err) {
@@ -136,8 +137,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         ok: true,
         title: 'تم حفظ إعدادات الـ API بنجاح',
         detail: res.hasApiKey
-          ? 'تم حفظ مفتاح الـ API والرابط محلياً بأمان.'
-          : 'تم حفظ رابط OpenAI Base URL محلياً بنجاح.',
+          ? `تم حفظ المفتاح والرابط محلياً (الموديل المعتمد: ${res.textModel}).`
+          : `تم حفظ رابط OpenAI Base URL محلياً (الموديل المعتمد: ${res.textModel}).`,
       });
     } catch (err) {
       setAiFeedback({

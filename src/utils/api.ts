@@ -81,6 +81,13 @@ export const studioApi = {
     return requestJson<DoctorReport>('/api/doctor/scan', { method: 'POST' });
   },
 
+  unbindTool(toolId: string): Promise<{ removed: boolean; report: DoctorReport }> {
+    return requestJson<{ removed: boolean; report: DoctorReport }>(
+      `/api/doctor/binding/${encodeURIComponent(toolId)}`,
+      { method: 'DELETE' }
+    );
+  },
+
   cancelDoctorJob(jobId: string): Promise<{ cancelled: boolean }> {
     return requestJson<{ cancelled: boolean }>(`/api/doctor/cancel/${encodeURIComponent(jobId)}`, {
       method: 'POST',

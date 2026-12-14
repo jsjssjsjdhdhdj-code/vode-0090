@@ -17,15 +17,19 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
   const [reportText, setReportText] = useState('');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const buildReport = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await studioApi.generateIssueReport({
         projectId,
         userDescription,
       });
       setReportText(res.reportText);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذّر إنشاء تقرير المشكلة.');
     } finally {
       setLoading(false);
     }
@@ -33,7 +37,7 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
 
   useEffect(() => {
     if (open) {
-      buildReport();
+      void buildReport();
     }
   }, [open, projectId]);
 
@@ -41,9 +45,13 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
 
   const handleCopy = async () => {
     if (!reportText) return;
-    await navigator.clipboard.writeText(reportText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(reportText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError('تعذّر النسخ التلقائي — حدّد النص يدوياً واضغط Ctrl+C.');
+    }
   };
 
   const handleSaveFile = () => {
@@ -121,6 +129,20 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
               </button>
             </div>
           </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border p-3 text-xs"
+              style={{
+                backgroundColor: 'var(--danger-bg)',
+                borderColor: 'var(--danger-border)',
+                color: 'var(--danger-text)',
+              }}
+            >
+              {error}
+            </div>
+          )}
 
           <textarea
             readOnly

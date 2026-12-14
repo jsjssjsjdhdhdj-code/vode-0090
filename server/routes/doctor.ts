@@ -52,6 +52,7 @@ doctorRouter.get('/install/:toolId', async (req, res) => {
   res.flushHeaders();
 
   const sendEvent = (event: string, data: unknown) => {
+    if (res.writableEnded || res.destroyed) return;
     res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   };
 
@@ -61,7 +62,7 @@ doctorRouter.get('/install/:toolId', async (req, res) => {
       onOutput: (chunk, stream) => sendEvent('output', { chunk, stream }),
       onDone: (result) => {
         sendEvent('done', result);
-        res.end();
+        if (!res.writableEnded) res.end();
       },
     });
   } catch (err) {
@@ -71,7 +72,7 @@ doctorRouter.get('/install/:toolId', async (req, res) => {
       exitCode: 1,
       error: msg,
     });
-    res.end();
+    if (!res.writableEnded) res.end();
   }
 });
 

@@ -107,6 +107,14 @@ test('runDoctorCheck detects removed tool when previously bound path disappears'
     const savedAfter = loadToolBindings(bindingsFile);
     assert.equal(savedAfter.manim, undefined);
     assert.ok(savedAfter.node?.boundPath);
+
+    const nodeResult = report.tools.find((t) => t.id === 'node');
+    assert.ok(nodeResult);
+    assert.equal(nodeResult.status, 'found');
+    assert.ok(nodeResult.probeCommand?.includes('--version'));
+    assert.ok(nodeResult.probeOutput?.includes(nodeResult.version || ''));
+    assert.ok(report.hostSummary.length > 0);
+    assert.equal(typeof report.isCloudPreview, 'boolean');
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

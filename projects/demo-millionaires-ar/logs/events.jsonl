@@ -1,1 +1,2 @@
 {"id":"fb8b5654-d25d-4c9c-9d68-2a12902a3ff3","timestamp":"2026-12-14T13:47:12.108Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"9f2dffad-6e4f-4a60-9a99-2e755cdcab19","timestamp":"2026-12-14T23:30:19.586Z","level":"info","module":"pipeline","message":"تم اعتماد الخطوة (inputs) والانتقال للخطوة التالية.","projectId":"demo-millionaires-ar"}

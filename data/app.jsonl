@@ -92,3 +92,58 @@
 {"id":"fe291270-d682-4530-94db-12cbcc228fcd","timestamp":"2026-12-14T22:26:54.158Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-d04c9a"}
 {"id":"704cc0f6-6fe5-44ad-a5cc-72e5928e3c4c","timestamp":"2026-12-14T22:26:54.161Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
 {"id":"5b61bac6-74d6-46dc-83e5-b495ead69559","timestamp":"2026-12-14T22:26:54.236Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-REQ3xR/deleted-manim-binary"}
+{"id":"b1aa4504-35a5-4fc2-82eb-909d5c0458cc","timestamp":"2026-12-14T23:16:14.095Z","level":"info","module":"server","message":"تم تشغيل خادم VideoShow Studio على http://0.0.0.0:3000"}
+{"id":"c84291dd-b5a5-41c4-acf2-170c78ab8293","timestamp":"2026-12-14T23:21:57.870Z","level":"info","module":"doctor","message":"تم ربط الأداة Node.js تلقائياً بأحدث إصدار (22.23.5) في /usr/local/bin/node"}
+{"id":"2c915194-b4f4-446c-97d1-2d61e4bbbfa2","timestamp":"2026-12-14T23:21:57.932Z","level":"info","module":"doctor","message":"تم ربط الأداة Python تلقائياً بأحدث إصدار (3.11.2) في /usr/bin/python3.11"}
+{"id":"5328e4ad-2718-4268-92e7-8867040befb6","timestamp":"2026-12-14T23:21:58.056Z","level":"info","module":"doctor","message":"تم ربط الأداة FFmpeg تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffmpeg"}
+{"id":"356236c5-d994-4c12-adb6-23bc6f1e6060","timestamp":"2026-12-14T23:21:58.157Z","level":"info","module":"doctor","message":"تم ربط الأداة FFprobe تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffprobe"}
+{"id":"a60cd6c7-34e9-4379-9795-c41655d7521b","timestamp":"2026-12-14T23:21:58.226Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-fQT99B/deleted-manim-binary"}
+{"id":"d24d4b6d-5bbb-4ded-b281-799c11d58c29","timestamp":"2026-12-14T23:21:58.285Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: مشروع اختبار","projectId":"proj-30140e"}
+{"id":"869d345c-17a1-4b08-bac7-e8427a6ef993","timestamp":"2026-12-14T23:21:58.291Z","level":"info","module":"projects","message":"تم حذف المشروع (proj-30140e)"}
+{"id":"ae81c70c-014f-4b06-8f43-6abe91b21eb9","timestamp":"2026-12-14T23:21:58.294Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-7cde79"}
+{"id":"dbd033d5-c382-437d-ad26-94caac286d12","timestamp":"2026-12-14T23:21:58.297Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"fb0ef26e-9dc9-43a5-893d-71714011fac4","timestamp":"2026-12-14T23:21:59.468Z","level":"info","module":"aiBrain","message":"نجح اختبار الاتصال (http://127.0.0.1:54572/v1) عبر الموديل deepseek-chat خلال 16ms"}
+{"id":"c5ea4fd0-74db-4d0a-872d-bd8ce7dec5d0","timestamp":"2026-12-14T23:22:19.564Z","level":"info","module":"doctor","message":"تم ربط الأداة Node.js تلقائياً بأحدث إصدار (22.23.5) في /usr/local/bin/node"}
+{"id":"84b3a5f7-9620-4b9f-8b47-0b6c2769baa6","timestamp":"2026-12-14T23:22:19.627Z","level":"info","module":"doctor","message":"تم ربط الأداة Python تلقائياً بأحدث إصدار (3.11.2) في /usr/bin/python3.11"}
+{"id":"552425c6-a8ca-4a8f-8b4c-f83cdf8dfaf1","timestamp":"2026-12-14T23:22:19.755Z","level":"info","module":"doctor","message":"تم ربط الأداة FFmpeg تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffmpeg"}
+{"id":"ffc2571c-41c7-4e0a-967f-d1eed6e241db","timestamp":"2026-12-14T23:22:19.855Z","level":"info","module":"doctor","message":"تم ربط الأداة FFprobe تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffprobe"}
+{"id":"cf1c7fb9-fcfa-4507-916b-3dc2fff1f6e6","timestamp":"2026-12-14T23:22:19.918Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-i23Q9Y/deleted-manim-binary"}
+{"id":"94da4c7d-7a5e-4568-adb6-e343ecabc05a","timestamp":"2026-12-14T23:22:19.957Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: مشروع اختبار","projectId":"proj-2b31be"}
+{"id":"5c9ebb60-6537-444a-a0f3-a1b5e346bc40","timestamp":"2026-12-14T23:22:19.962Z","level":"info","module":"projects","message":"تم حذف المشروع (proj-2b31be)"}
+{"id":"d2cfaca5-795c-40e6-9e7f-0ca68dd915b2","timestamp":"2026-12-14T23:22:19.965Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-254e61"}
+{"id":"83491d0f-bf33-4160-8a21-6b91959b4fad","timestamp":"2026-12-14T23:22:19.968Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"88ef22f2-41df-4e5a-82f5-3e1e0bf5b2f4","timestamp":"2026-12-14T23:22:21.173Z","level":"info","module":"aiBrain","message":"نجح اختبار الاتصال (http://127.0.0.1:38449/v1) عبر الموديل deepseek-chat خلال 14ms"}
+{"id":"2d4058a1-d1d5-4111-b39c-af73d40b0e6b","timestamp":"2026-12-14T23:24:43.923Z","level":"info","module":"server","message":"تم تشغيل خادم VideoShow Studio على http://0.0.0.0:3000"}
+{"id":"5bb03a42-4f33-4e54-81b4-3f51d38ef95c","timestamp":"2026-12-14T23:25:35.654Z","level":"info","module":"doctor","message":"تم ربط الأداة Node.js تلقائياً بأحدث إصدار (22.23.5) في /usr/local/bin/node"}
+{"id":"d6b6a29d-8e91-46ce-ad3f-9581eabd2651","timestamp":"2026-12-14T23:25:35.715Z","level":"info","module":"doctor","message":"تم ربط الأداة Python تلقائياً بأحدث إصدار (3.11.2) في /usr/bin/python3.11"}
+{"id":"de243d36-32be-4e5c-a463-a18dddcc2575","timestamp":"2026-12-14T23:25:35.847Z","level":"info","module":"doctor","message":"تم ربط الأداة FFmpeg تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffmpeg"}
+{"id":"6911342a-a734-47b0-bac1-4e26c401f781","timestamp":"2026-12-14T23:25:35.942Z","level":"info","module":"doctor","message":"تم ربط الأداة FFprobe تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffprobe"}
+{"id":"edefcc02-ed38-4be5-973c-ab1a2f095103","timestamp":"2026-12-14T23:25:36.014Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-kcUnGG/deleted-manim-binary"}
+{"id":"341b8190-7e99-4c70-a0c4-613a583f69fc","timestamp":"2026-12-14T23:25:36.076Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: مشروع اختبار","projectId":"proj-cb58dc"}
+{"id":"cd091cb1-a5fa-4330-8cc7-e0dcea38a1d2","timestamp":"2026-12-14T23:25:36.082Z","level":"info","module":"projects","message":"تم حذف المشروع (proj-cb58dc)"}
+{"id":"aab7d751-94db-4901-bfe8-603e58e38c75","timestamp":"2026-12-14T23:25:36.085Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-f96927"}
+{"id":"1a84c782-ebb4-45a1-80df-693009a7ed93","timestamp":"2026-12-14T23:25:36.089Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"fa4f8e3b-81b6-49f4-be59-41b85c8f9164","timestamp":"2026-12-14T23:25:37.278Z","level":"info","module":"aiBrain","message":"نجح اختبار الاتصال (http://127.0.0.1:34044/v1) عبر الموديل deepseek-chat خلال 18ms"}
+{"id":"03169b63-f677-4718-b1bb-f46e6e7fb410","timestamp":"2026-12-14T23:27:11.412Z","level":"info","module":"server","message":"تم تشغيل خادم VideoShow Studio على http://0.0.0.0:3000"}
+{"id":"68af1b3a-3c0d-4d2d-a1a4-510067ebed20","timestamp":"2026-12-14T23:29:55.546Z","level":"info","module":"doctor","message":"تم ربط الأداة Node.js تلقائياً بأحدث إصدار (22.23.5) في /usr/local/bin/node"}
+{"id":"abe2f0d8-692f-4bce-8c90-201c6f502b2c","timestamp":"2026-12-14T23:29:55.643Z","level":"info","module":"doctor","message":"تم ربط الأداة Python تلقائياً بأحدث إصدار (3.11.2) في /usr/bin/python3.11"}
+{"id":"7b434d2e-dbeb-4224-a364-1579c8107833","timestamp":"2026-12-14T23:29:55.749Z","level":"info","module":"doctor","message":"تم ربط الأداة FFmpeg تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffmpeg"}
+{"id":"b23ca432-b2d7-43cf-acd8-d56e338b0c70","timestamp":"2026-12-14T23:29:55.839Z","level":"info","module":"doctor","message":"تم ربط الأداة FFprobe تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffprobe"}
+{"id":"329fb27d-b2eb-491c-b764-7e26a8ac0c15","timestamp":"2026-12-14T23:29:55.901Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-yP84gW/deleted-manim-binary"}
+{"id":"9cabbef4-3708-44af-b19f-048124a07ed7","timestamp":"2026-12-14T23:29:55.936Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: مشروع اختبار","projectId":"proj-64299b"}
+{"id":"31a7f2b9-18e6-4eea-a677-8bd77ceb66f7","timestamp":"2026-12-14T23:29:55.941Z","level":"info","module":"projects","message":"تم حذف المشروع (proj-64299b)"}
+{"id":"7e5aed29-d193-4eaf-b7af-39fb0fe91a6d","timestamp":"2026-12-14T23:29:55.945Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-588531"}
+{"id":"632be328-f843-4e7e-b92c-3110dbf514e3","timestamp":"2026-12-14T23:29:55.948Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"4d42828b-f941-4ea1-b779-dbcc1b769154","timestamp":"2026-12-14T23:29:57.117Z","level":"info","module":"aiBrain","message":"نجح اختبار الاتصال (http://127.0.0.1:24079/v1) عبر الموديل deepseek-chat خلال 14ms"}
+{"id":"13976ca5-340d-44fc-a217-2d8246ee8a1e","timestamp":"2026-12-14T23:30:08.504Z","level":"info","module":"server","message":"تم تشغيل خادم VideoShow Studio على http://0.0.0.0:3000"}
+{"id":"9f2dffad-6e4f-4a60-9a99-2e755cdcab19","timestamp":"2026-12-14T23:30:19.586Z","level":"info","module":"pipeline","message":"تم اعتماد الخطوة (inputs) والانتقال للخطوة التالية.","projectId":"demo-millionaires-ar"}
+{"id":"37b46f7f-6887-4640-bbd6-6a26b61b5200","timestamp":"2026-12-14T23:30:59.631Z","level":"info","module":"doctor","message":"تم ربط الأداة Node.js تلقائياً بأحدث إصدار (22.23.5) في /usr/local/bin/node"}
+{"id":"7dc0ea5d-da1f-40e3-9484-4499b4681970","timestamp":"2026-12-14T23:30:59.718Z","level":"info","module":"doctor","message":"تم ربط الأداة Python تلقائياً بأحدث إصدار (3.11.2) في /usr/bin/python3.11"}
+{"id":"1292f330-bb0c-43a4-bf58-cb1cbab58b53","timestamp":"2026-12-14T23:30:59.963Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: مشروع اختبار","projectId":"proj-fb5b06"}
+{"id":"57fb25b5-1eb6-40cb-9aea-1035be641639","timestamp":"2026-12-14T23:30:59.967Z","level":"info","module":"projects","message":"تم حذف المشروع (proj-fb5b06)"}
+{"id":"71f06aba-5dd3-4112-9263-1b9354a510a8","timestamp":"2026-12-14T23:30:59.969Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-483d35"}
+{"id":"48078797-f18f-4fec-8c6d-1f3749f872b1","timestamp":"2026-12-14T23:30:59.973Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"c2048aa6-7110-4e52-b883-cc9f0e16d969","timestamp":"2026-12-14T23:31:00.724Z","level":"info","module":"doctor","message":"تم ربط الأداة FFmpeg تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffmpeg"}
+{"id":"7b914f9c-18e7-40f3-8972-fb20bb6dd4dd","timestamp":"2026-12-14T23:31:00.821Z","level":"info","module":"doctor","message":"تم ربط الأداة FFprobe تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffprobe"}
+{"id":"3ae3903f-0002-47e1-8e37-502a2c537b61","timestamp":"2026-12-14T23:31:00.894Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-K8ZlXL/deleted-manim-binary"}
+{"id":"5b453926-9870-402b-80f6-4087bda3f188","timestamp":"2026-12-14T23:31:01.227Z","level":"info","module":"aiBrain","message":"نجح اختبار الاتصال (http://127.0.0.1:62994/v1) عبر الموديل deepseek-chat خلال 14ms"}
