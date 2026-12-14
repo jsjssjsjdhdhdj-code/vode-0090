@@ -1,0 +1,78 @@
+{
+  "node": {
+    "id": "node",
+    "boundPath": "/usr/local/bin/node",
+    "boundVersion": "22.23.5",
+    "boundAt": "2026-12-14T14:25:06.634Z",
+    "discoveredVersions": [
+      {
+        "path": "/usr/local/bin/node",
+        "version": "22.23.5"
+      },
+      {
+        "path": "/usr/bin/node",
+        "version": "22.23.5"
+      },
+      {
+        "path": "/bin/node",
+        "version": "22.23.5"
+      }
+    ]
+  },
+  "python": {
+    "id": "python",
+    "boundPath": "/usr/bin/python3.11",
+    "boundVersion": "3.11.2",
+    "boundAt": "2026-12-14T14:25:06.801Z",
+    "discoveredVersions": [
+      {
+        "path": "/usr/bin/python3.11",
+        "version": "3.11.2"
+      },
+      {
+        "path": "/bin/python3.11",
+        "version": "3.11.2"
+      },
+      {
+        "path": "/usr/bin/python3",
+        "version": "3.11.2"
+      },
+      {
+        "path": "/bin/python3",
+        "version": "3.11.2"
+      }
+    ]
+  },
+  "ffmpeg": {
+    "id": "ffmpeg",
+    "boundPath": "/usr/bin/ffmpeg",
+    "boundVersion": "4.4.2",
+    "boundAt": "2026-12-14T14:25:07.038Z",
+    "discoveredVersions": [
+      {
+        "path": "/usr/bin/ffmpeg",
+        "version": "4.4.2"
+      },
+      {
+        "path": "/bin/ffmpeg",
+        "version": "4.4.2"
+      }
+    ]
+  },
+  "ffprobe": {
+    "id": "ffprobe",
+    "boundPath": "/usr/bin/ffprobe",
+    "boundVersion": "4.4.2",
+    "boundAt": "2026-12-14T14:25:07.309Z",
+    "discoveredVersions": [
+      {
+        "path": "/usr/bin/ffprobe",
+        "version": "4.4.2"
+      },
+      {
+        "path": "/bin/ffprobe",
+        "version": "4.4.2"
+      }
+    ]
+  }
+}

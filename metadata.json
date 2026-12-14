@@ -1,0 +1,6 @@
+{
+  "name": "AutoCut Studio",
+  "description": "أوتوكَت ستوديو — استوديو محلي لإنتاج فيديوهات 16:9 المتحركة بالبرمجة عبر خط إنتاج مرحلي بإشراف بشري",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

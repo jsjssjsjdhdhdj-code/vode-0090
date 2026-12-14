@@ -1,0 +1,206 @@
+{
+  "tools": [
+    {
+      "id": "node",
+      "name": "Node.js",
+      "purpose": "تشغيل الخادم المحلي ومحرك HyperFrames",
+      "required": true,
+      "detectCommand": "node --version",
+      "minVersion": "22.0.0",
+      "install": {
+        "win32": {
+          "command": "winget install OpenJS.NodeJS.LTS",
+          "source": "winget (OpenJS Official LTS)",
+          "requiresRestart": true,
+          "manualHint": "قم بتنزيل Node.js LTS 22+ من https://nodejs.org ثم أعد تشغيل AutoCut Studio."
+        },
+        "darwin": {
+          "command": "brew install node",
+          "source": "Homebrew",
+          "requiresRestart": true,
+          "manualHint": "ثبّت Homebrew أو نزّل Node.js 22+ من https://nodejs.org ثم أعد تشغيل التطبيق."
+        },
+        "linux": {
+          "command": "curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash && . ~/.nvm/nvm.sh && nvm install 22",
+          "source": "nvm (Node Version Manager)",
+          "requiresRestart": true,
+          "manualHint": "استخدم nvm (nvm install 22) أو مدير حزم توزيعتك لتثبيت Node.js 22+."
+        }
+      }
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "purpose": "تشغيل محرك Manim وأداة Auto-Editor داخل بيئة معزولة (.venv)",
+      "required": true,
+      "detectCommand": "python --version",
+      "fallbackDetectCommands": ["python3 --version", "py -3 --version"],
+      "minVersion": "3.10.0",
+      "install": {
+        "win32": {
+          "command": "winget install Python.Python.3.12",
+          "source": "winget (Python Software Foundation)",
+          "requiresRestart": true,
+          "manualHint": "نزّل Python 3.12 من https://www.python.org مع تفعيل خيار Add Python to PATH."
+        },
+        "darwin": {
+          "command": "brew install python",
+          "source": "Homebrew",
+          "requiresRestart": true,
+          "manualHint": "نفّذ brew install python أو نزّل المثبّت الرسمي من https://www.python.org."
+        },
+        "linux": {
+          "command": "sudo apt update && sudo apt install -y python3 python3-pip python3-venv",
+          "source": "APT (Ubuntu / Debian)",
+          "requiresAdmin": true,
+          "requiresRestart": false,
+          "manualHint": "ثبّت الحزم: python3 و python3-pip و python3-venv باستخدام مدير حزم توزيعتك."
+        }
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "purpose": "معالجة الصوت والفيديو والدمج النهائي والتصدير عبر HyperFrames",
+      "required": true,
+      "detectCommand": "ffmpeg -version",
+      "minVersion": "6.0.0",
+      "install": {
+        "win32": {
+          "command": "winget install Gyan.FFmpeg",
+          "source": "winget (Gyan.FFmpeg)",
+          "requiresRestart": true,
+          "manualHint": "ثبّت FFmpeg عبر winget install Gyan.FFmpeg أو أضف مجلد bin إلى متغير البيئة PATH."
+        },
+        "darwin": {
+          "command": "brew install ffmpeg",
+          "source": "Homebrew",
+          "requiresRestart": false,
+          "manualHint": "نفّذ brew install ffmpeg في الطرفية."
+        },
+        "linux": {
+          "command": "sudo apt update && sudo apt install -y ffmpeg",
+          "source": "APT (Ubuntu / Debian)",
+          "requiresAdmin": true,
+          "requiresRestart": false,
+          "manualHint": "ثبّت ffmpeg باستخدام مدير الحزم (مثل sudo apt install ffmpeg)."
+        }
+      }
+    },
+    {
+      "id": "ffprobe",
+      "name": "FFprobe",
+      "purpose": "فحص بيانات الوسائط والمدة والدقة والتحقق من الفيديو المُصدّر",
+      "required": true,
+      "detectCommand": "ffprobe -version",
+      "minVersion": "6.0.0",
+      "install": {
+        "win32": {
+          "command": "winget install Gyan.FFmpeg",
+          "source": "winget (يُثبّت تلقائياً مع FFmpeg)",
+          "requiresRestart": true,
+          "manualHint": "يأتي ffprobe مرفقاً مع حزمة FFmpeg. ثبّت Gyan.FFmpeg وتأكد من وجوده في PATH."
+        },
+        "darwin": {
+          "command": "brew install ffmpeg",
+          "source": "Homebrew (يُثبّت تلقائياً مع FFmpeg)",
+          "requiresRestart": false,
+          "manualHint": "يُثبّت ffprobe تلقائياً عند تنفيذ brew install ffmpeg."
+        },
+        "linux": {
+          "command": "sudo apt update && sudo apt install -y ffmpeg",
+          "source": "APT (يُثبّت تلقائياً مع FFmpeg)",
+          "requiresAdmin": true,
+          "requiresRestart": false,
+          "manualHint": "يُثبّت ffprobe تلقائياً مع حزمة ffmpeg."
+        }
+      }
+    },
+    {
+      "id": "hyperframes",
+      "name": "HyperFrames",
+      "purpose": "محرك التصيير الأساسي: تحويل مشاهد HTML/CSS/GSAP إلى فيديو MP4 حتمي",
+      "required": true,
+      "detectCommand": "npx --no-install hyperframes --version",
+      "minVersion": "0.0.1",
+      "install": {
+        "win32": {
+          "command": "npm install hyperframes",
+          "source": "npm (تثبيت محلي داخل مجلد التطبيق)",
+          "requiresRestart": false,
+          "manualHint": "نفّذ npm install hyperframes داخل مجلد AutoCut Studio."
+        },
+        "darwin": {
+          "command": "npm install hyperframes",
+          "source": "npm (تثبيت محلي داخل مجلد التطبيق)",
+          "requiresRestart": false,
+          "manualHint": "نفّذ npm install hyperframes داخل مجلد AutoCut Studio."
+        },
+        "linux": {
+          "command": "npm install hyperframes",
+          "source": "npm (تثبيت محلي داخل مجلد التطبيق)",
+          "requiresRestart": false,
+          "manualHint": "نفّذ npm install hyperframes داخل مجلد AutoCut Studio."
+        }
+      }
+    },
+    {
+      "id": "manim",
+      "name": "Manim",
+      "purpose": "محرك ثانوي لمشاهد الرسوم البيانية والمعادلات والشروحات الهندسية",
+      "required": false,
+      "detectCommand": "python -m manim --version",
+      "minVersion": "0.18.0",
+      "useVenv": true,
+      "install": {
+        "win32": {
+          "command": "python -m pip install manim",
+          "source": "PyPI (داخل البيئة الافتراضية .venv)",
+          "requiresRestart": false,
+          "manualHint": "فعّل البيئة .venv ثم نفّذ: python -m pip install manim"
+        },
+        "darwin": {
+          "command": "brew install cairo pango pkg-config && python3 -m pip install manim",
+          "source": "Homebrew + PyPI (داخل البيئة الافتراضية .venv)",
+          "requiresRestart": false,
+          "manualHint": "ثبّت cairo و pango و pkg-config عبر brew أولاً ثم ثبّت manim داخل .venv."
+        },
+        "linux": {
+          "command": "python3 -m pip install manim",
+          "source": "PyPI (داخل البيئة الافتراضية .venv — يتطلب cairo و pango)",
+          "requiresRestart": false,
+          "manualHint": "ثبّت حزم التطوير libcairo2-dev و libpango1.0-dev و pkg-config أولاً ثم نفّذ pip install manim داخل .venv."
+        }
+      }
+    },
+    {
+      "id": "auto-editor",
+      "name": "Auto-Editor",
+      "purpose": "تحليل الصمت وقص الفراغات من المقاطع المرئية اختيارياً",
+      "required": false,
+      "detectCommand": "auto-editor --version",
+      "minVersion": "0.0.1",
+      "useVenv": true,
+      "install": {
+        "win32": {
+          "command": "python -m pip install auto-editor",
+          "source": "PyPI (داخل البيئة الافتراضية .venv)",
+          "requiresRestart": false,
+          "manualHint": "فعّل البيئة .venv ثم نفّذ: python -m pip install auto-editor"
+        },
+        "darwin": {
+          "command": "python3 -m pip install auto-editor",
+          "source": "PyPI (داخل البيئة الافتراضية .venv)",
+          "requiresRestart": false,
+          "manualHint": "فعّل البيئة .venv ثم نفّذ: python3 -m pip install auto-editor"
+        },
+        "linux": {
+          "command": "python3 -m pip install auto-editor",
+          "source": "PyPI (داخل البيئة الافتراضية .venv)",
+          "requiresRestart": false,
+          "manualHint": "فعّل البيئة .venv ثم نفّذ: python3 -m pip install auto-editor"
+        }
+      }
+    }
+  ]
+}

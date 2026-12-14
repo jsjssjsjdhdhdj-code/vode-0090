@@ -1,0 +1,256 @@
+{
+  "language": "ar",
+  "durationSec": 45,
+  "words": [
+    {
+      "word": "الناس",
+      "startMs": 0,
+      "endMs": 800
+    },
+    {
+      "word": "كلها",
+      "startMs": 840,
+      "endMs": 1640
+    },
+    {
+      "word": "صارت",
+      "startMs": 1680,
+      "endMs": 2480
+    },
+    {
+      "word": "مليونيرات",
+      "startMs": 2520,
+      "endMs": 3320
+    },
+    {
+      "word": "في",
+      "startMs": 3360,
+      "endMs": 4160
+    },
+    {
+      "word": "عشر",
+      "startMs": 4200,
+      "endMs": 5000
+    },
+    {
+      "word": "دقائق،",
+      "startMs": 5040,
+      "endMs": 5840
+    },
+    {
+      "word": "إلا",
+      "startMs": 5880,
+      "endMs": 6680
+    },
+    {
+      "word": "شخص",
+      "startMs": 6720,
+      "endMs": 7520
+    },
+    {
+      "word": "واحد",
+      "startMs": 7560,
+      "endMs": 8360
+    },
+    {
+      "word": "وهو",
+      "startMs": 8400,
+      "endMs": 9200
+    },
+    {
+      "word": "فيصل.",
+      "startMs": 9240,
+      "endMs": 10040
+    },
+    {
+      "word": "رصيده",
+      "startMs": 10080,
+      "endMs": 10880
+    },
+    {
+      "word": "ظل",
+      "startMs": 10920,
+      "endMs": 11720
+    },
+    {
+      "word": "واقف",
+      "startMs": 11760,
+      "endMs": 12560
+    },
+    {
+      "word": "على",
+      "startMs": 12600,
+      "endMs": 13400
+    },
+    {
+      "word": "مئة",
+      "startMs": 13440,
+      "endMs": 14240
+    },
+    {
+      "word": "دولار",
+      "startMs": 14280,
+      "endMs": 15080
+    },
+    {
+      "word": "بس،",
+      "startMs": 15120,
+      "endMs": 15920
+    },
+    {
+      "word": "والكل",
+      "startMs": 15960,
+      "endMs": 16760
+    },
+    {
+      "word": "ضحك",
+      "startMs": 16800,
+      "endMs": 17600
+    },
+    {
+      "word": "عليه",
+      "startMs": 17640,
+      "endMs": 18440
+    },
+    {
+      "word": "وقالوا",
+      "startMs": 18480,
+      "endMs": 19280
+    },
+    {
+      "word": "إنه",
+      "startMs": 19320,
+      "endMs": 20120
+    },
+    {
+      "word": "أغبى",
+      "startMs": 20160,
+      "endMs": 20960
+    },
+    {
+      "word": "إنسان",
+      "startMs": 21000,
+      "endMs": 21800
+    },
+    {
+      "word": "على",
+      "startMs": 21840,
+      "endMs": 22640
+    },
+    {
+      "word": "وجه",
+      "startMs": 22680,
+      "endMs": 23480
+    },
+    {
+      "word": "الأرض.",
+      "startMs": 23520,
+      "endMs": 24320
+    },
+    {
+      "word": "في",
+      "startMs": 24360,
+      "endMs": 25160
+    },
+    {
+      "word": "دقائق",
+      "startMs": 25200,
+      "endMs": 26000
+    },
+    {
+      "word": "انقلبت",
+      "startMs": 26040,
+      "endMs": 26840
+    },
+    {
+      "word": "المدينة",
+      "startMs": 26880,
+      "endMs": 27680
+    },
+    {
+      "word": "كلها",
+      "startMs": 27720,
+      "endMs": 28520
+    },
+    {
+      "word": "احتفال،",
+      "startMs": 28560,
+      "endMs": 29360
+    },
+    {
+      "word": "مديره",
+      "startMs": 29400,
+      "endMs": 30200
+    },
+    {
+      "word": "رمى",
+      "startMs": 30240,
+      "endMs": 31040
+    },
+    {
+      "word": "أوراق",
+      "startMs": 31080,
+      "endMs": 31880
+    },
+    {
+      "word": "الشركة،",
+      "startMs": 31920,
+      "endMs": 32720
+    },
+    {
+      "word": "وراعي",
+      "startMs": 32760,
+      "endMs": 33560
+    },
+    {
+      "word": "البقالة",
+      "startMs": 33600,
+      "endMs": 34400
+    },
+    {
+      "word": "قفل",
+      "startMs": 34440,
+      "endMs": 35240
+    },
+    {
+      "word": "محله،",
+      "startMs": 35280,
+      "endMs": 36080
+    },
+    {
+      "word": "وأخته",
+      "startMs": 36120,
+      "endMs": 36920
+    },
+    {
+      "word": "نورة",
+      "startMs": 36960,
+      "endMs": 37760
+    },
+    {
+      "word": "دخلت",
+      "startMs": 37800,
+      "endMs": 38600
+    },
+    {
+      "word": "المول",
+      "startMs": 38640,
+      "endMs": 39440
+    },
+    {
+      "word": "تشتري",
+      "startMs": 39480,
+      "endMs": 40280
+    },
+    {
+      "word": "أحدث",
+      "startMs": 40320,
+      "endMs": 41120
+    },
+    {
+      "word": "هاتف.",
+      "startMs": 41160,
+      "endMs": 41960
+    }
+  ]
+}
