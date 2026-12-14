@@ -331,7 +331,7 @@ export async function testAiConnection(override?: {
     providerOverride: provider,
     model: cfg.textModel,
     systemInstruction: 'أجب بكائن JSON يحتوي على status="ok" و message="تم الاتصال بنجاح".',
-    prompt: 'اختبار اتصال سريع من AutoCut Studio. أعد JSON فقط.',
+    prompt: 'اختبار اتصال سريع من VideoShow Studio. أعد JSON فقط.',
     schema: PingSchema,
     useCache: false,
     maxAttempts: 1,
@@ -380,7 +380,7 @@ export async function diagnoseToolOrPipelineError(params: {
   try {
     const aiDiagnosis = await generateValidatedJson({
       systemInstruction:
-        'أنت خبير تشخيص أخطاء تطبيق إنتاج الفيديو AutoCut Studio. اشرح المشكلة للمستخدم بالعربية البسيطة في JSON من ثلاثة حقول: title (ماذا حدث)، reason (لماذا حدث)، fix (الخطوة الدقيقة للحل).',
+        'أنت خبير تشخيص أخطاء تطبيق إنتاج الفيديو VideoShow Studio. اشرح المشكلة للمستخدم بالعربية البسيطة في JSON من ثلاثة حقول: title (ماذا حدث)، reason (لماذا حدث)، fix (الخطوة الدقيقة للحل).',
       prompt: `السياق: ${params.context}\nالخطأ التقني: ${params.rawError}\nأرجع JSON فقط.`,
       schema: DiagnosisSchema,
       maxAttempts: 1,

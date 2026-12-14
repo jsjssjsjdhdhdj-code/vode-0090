@@ -12,7 +12,7 @@
           "command": "winget install OpenJS.NodeJS.LTS",
           "source": "winget (OpenJS Official LTS)",
           "requiresRestart": true,
-          "manualHint": "قم بتنزيل Node.js LTS 22+ من https://nodejs.org ثم أعد تشغيل AutoCut Studio."
+          "manualHint": "قم بتنزيل Node.js LTS 22+ من https://nodejs.org ثم أعد تشغيل VideoShow Studio."
         },
         "darwin": {
           "command": "brew install node",
@@ -128,19 +128,19 @@
           "command": "npm install hyperframes",
           "source": "npm (تثبيت محلي داخل مجلد التطبيق)",
           "requiresRestart": false,
-          "manualHint": "نفّذ npm install hyperframes داخل مجلد AutoCut Studio."
+          "manualHint": "نفّذ npm install hyperframes داخل مجلد VideoShow Studio."
         },
         "darwin": {
           "command": "npm install hyperframes",
           "source": "npm (تثبيت محلي داخل مجلد التطبيق)",
           "requiresRestart": false,
-          "manualHint": "نفّذ npm install hyperframes داخل مجلد AutoCut Studio."
+          "manualHint": "نفّذ npm install hyperframes داخل مجلد VideoShow Studio."
         },
         "linux": {
           "command": "npm install hyperframes",
           "source": "npm (تثبيت محلي داخل مجلد التطبيق)",
           "requiresRestart": false,
-          "manualHint": "نفّذ npm install hyperframes داخل مجلد AutoCut Studio."
+          "manualHint": "نفّذ npm install hyperframes داخل مجلد VideoShow Studio."
         }
       }
     },

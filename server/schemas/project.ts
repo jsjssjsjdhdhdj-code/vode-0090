@@ -120,7 +120,7 @@ export const SettingsSchema = z.object({
   defaultResolution: z.enum(['1080p', '1440p', '4k']).default('1080p'),
   defaultFps: z.union([z.literal(30), z.literal(60)]).default(30),
   projectsFolder: z.string().default('projects'),
-  githubRepoUrl: z.string().default('https://github.com/autocut-studio/autocut-studio'),
+  githubRepoUrl: z.string().default('https://github.com/videoshow-studio/videoshow-studio'),
   narratorProtection: z.object({
     globalSfxPct: z.number().min(0).max(100).default(25),
     ceilingPct: z.number().min(5).max(45).default(45),

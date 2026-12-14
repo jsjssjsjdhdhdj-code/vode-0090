@@ -81,3 +81,14 @@
 {"id":"c60f810f-5844-4156-94eb-216d43071c28","timestamp":"2026-12-14T14:42:55.958Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-yrUHl4/deleted-manim-binary"}
 {"id":"2c8bcc2d-da10-4a1f-812e-6e409160c4f9","timestamp":"2026-12-14T14:43:09.737Z","level":"info","module":"server","message":"تم تشغيل خادم AutoCut Studio على http://0.0.0.0:3000"}
 {"id":"61201f10-f230-448d-a8c3-b5dfc33a40be","timestamp":"2026-12-14T14:43:22.965Z","level":"info","module":"aiBrain","message":"تم حفظ إعدادات ربط API (openai-compatible)"}
+{"id":"cde93613-168e-47ac-b48e-49fcd091accd","timestamp":"2026-12-14T22:24:47.996Z","level":"info","module":"server","message":"تم تشغيل خادم AutoCut Studio على http://0.0.0.0:3000"}
+{"id":"9987f880-e1fd-49aa-b86f-fba90baa352e","timestamp":"2026-12-14T22:26:51.668Z","level":"info","module":"bootstrap","message":"اكتملت التهيئة التلقائية على الجهاز (أدوات مربوطة: 4/7)"}
+{"id":"711a81b0-bb0f-4e10-912e-f083a8fa7df5","timestamp":"2026-12-14T22:26:53.550Z","level":"info","module":"doctor","message":"تم ربط الأداة Node.js تلقائياً بأحدث إصدار (22.23.5) في /usr/local/bin/node"}
+{"id":"8c391300-6979-4c5e-8176-06fdcb783f51","timestamp":"2026-12-14T22:26:53.679Z","level":"info","module":"doctor","message":"تم ربط الأداة Python تلقائياً بأحدث إصدار (3.11.2) في /app/applet/.venv/bin/python3.11"}
+{"id":"077295ab-214c-4079-966f-c0df79b3de42","timestamp":"2026-12-14T22:26:53.877Z","level":"info","module":"doctor","message":"تم ربط الأداة FFmpeg تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffmpeg"}
+{"id":"bf27529b-eae2-4eb8-882c-b754aa0e76f2","timestamp":"2026-12-14T22:26:54.085Z","level":"info","module":"doctor","message":"تم ربط الأداة FFprobe تلقائياً بأحدث إصدار (4.4.2) في /usr/bin/ffprobe"}
+{"id":"6f431423-276c-478a-81a2-6de932851ea3","timestamp":"2026-12-14T22:26:54.148Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: مشروع اختبار","projectId":"proj-f5437b"}
+{"id":"e404d998-e954-44bd-ac70-a54698ac5f79","timestamp":"2026-12-14T22:26:54.154Z","level":"info","module":"projects","message":"تم حذف المشروع (proj-f5437b)"}
+{"id":"fe291270-d682-4530-94db-12cbcc228fcd","timestamp":"2026-12-14T22:26:54.158Z","level":"info","module":"projects","message":"تم إنشاء مشروع جديد: اختبار البوابات","projectId":"proj-d04c9a"}
+{"id":"704cc0f6-6fe5-44ad-a5cc-72e5928e3c4c","timestamp":"2026-12-14T22:26:54.161Z","level":"info","module":"projects","message":"تم تجهيز المشروع التجريبي دون الحاجة لمفتاح API","projectId":"demo-millionaires-ar"}
+{"id":"5b61bac6-74d6-46dc-83e5-b495ead69559","timestamp":"2026-12-14T22:26:54.236Z","level":"error","module":"doctor","message":"تم اكتشاف حذف الأداة المربوطة Manim من /tmp/autocut-bindings-REQ3xR/deleted-manim-binary"}

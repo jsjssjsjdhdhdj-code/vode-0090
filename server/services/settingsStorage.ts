@@ -23,7 +23,7 @@ export function getDefaultSettings(): AppSettings {
     defaultResolution: '1080p',
     defaultFps: 30,
     projectsFolder: 'projects',
-    githubRepoUrl: 'https://github.com/autocut-studio/autocut-studio',
+    githubRepoUrl: 'https://github.com/videoshow-studio/videoshow-studio',
     narratorProtection: {
       globalSfxPct: 25,
       ceilingPct: 45,

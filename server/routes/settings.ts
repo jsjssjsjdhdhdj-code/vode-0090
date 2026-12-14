@@ -49,7 +49,7 @@ settingsRouter.put('/', (req, res) => {
 settingsRouter.get('/info', (_req, res) => {
   const platform = getPlatformKey();
   res.json({
-    name: 'AutoCut Studio',
+    name: 'VideoShow Studio',
     version: getAppVersion(),
     platform,
     osLabel: getOsLabel(platform),
@@ -87,7 +87,7 @@ settingsRouter.post('/issue-report', async (req, res) => {
   const safeSettings = getRedactedSettings();
 
   const lines = [
-    '=== AutoCut Studio Issue Report ===',
+    '=== VideoShow Studio Issue Report ===',
     `App Version: ${getAppVersion()}`,
     `OS: ${doctor.osLabel}`,
     `Timestamp: ${new Date().toISOString()}`,

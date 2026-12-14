@@ -236,7 +236,7 @@ export const DoctorPanel: React.FC<DoctorPanelProps> = ({
       </div>
 
       <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-        عند وجود أكثر من تحديث لنفس الأداة على جهازك، يختار AutoCut Studio أحدث إصدار تلقائياً ويربط نفسه به بشكل دائم في <span className="font-mono-code">data/tool-bindings.json</span>. إذا حُذفت أداة مربوطة لاحقاً سيظهر لك إشعار فوري بالعربية أسفل الشاشة.
+        عند وجود أكثر من تحديث لنفس الأداة على جهازك، يختار VideoShow Studio أحدث إصدار تلقائياً ويربط نفسه به بشكل دائم في <span className="font-mono-code">data/tool-bindings.json</span>. إذا حُذفت أداة مربوطة لاحقاً سيظهر لك إشعار فوري بالعربية أسفل الشاشة.
       </p>
 
       {/* Tools Table */}

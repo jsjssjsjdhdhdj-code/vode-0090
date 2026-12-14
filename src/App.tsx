@@ -23,7 +23,7 @@ import { BottomNotifications } from './components/BottomNotifications';
 
 export default function App() {
   const [appInfo, setAppInfo] = useState<AppInfo>({
-    name: 'AutoCut Studio',
+    name: 'VideoShow Studio',
     version: '1.0.0',
     platform: 'linux',
     osLabel: '',
@@ -31,7 +31,8 @@ export default function App() {
   });
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [theme, setTheme] = useState<ThemeId>(() => {
-    const saved = localStorage.getItem('autocut_theme') as ThemeId | null;
+    const saved = (localStorage.getItem('videoshow_theme') ||
+      localStorage.getItem('autocut_theme')) as ThemeId | null;
     return saved || 'blue-night';
   });
 
@@ -95,7 +96,7 @@ export default function App() {
 
   const applyTheme = useCallback((nextTheme: ThemeId) => {
     setTheme(nextTheme);
-    localStorage.setItem('autocut_theme', nextTheme);
+    localStorage.setItem('videoshow_theme', nextTheme);
     document.documentElement.setAttribute('data-theme', nextTheme);
   }, []);
 
@@ -437,7 +438,7 @@ export default function App() {
       <UpdatesModal
         open={updatesOpen}
         version={appInfo.version}
-        repoUrl={settings?.githubRepoUrl || 'https://github.com/autocut-studio/autocut-studio'}
+        repoUrl={settings?.githubRepoUrl || 'https://github.com/videoshow-studio/videoshow-studio'}
         onClose={() => setUpdatesOpen(false)}
         onOpenSettings={() => setSettingsModal({ open: true, tab: 'general' })}
       />

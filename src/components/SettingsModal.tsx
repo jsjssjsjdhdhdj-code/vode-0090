@@ -210,7 +210,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <h2 id="settings-modal-title" className="text-lg font-bold">
-            إعدادات AutoCut Studio
+            إعدادات VideoShow Studio
           </h2>
           <button
             type="button"

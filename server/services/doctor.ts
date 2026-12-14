@@ -513,7 +513,7 @@ export async function runDoctorCheck(options?: {
         toolId: tool.id,
         severity: 'warn',
         title: `الأداة المطلوبة (${tool.name}) غير مثبتة`,
-        reason: `يحتاج AutoCut Studio إلى ${tool.name} (${tool.purpose}).`,
+        reason: `يحتاج VideoShow Studio إلى ${tool.name} (${tool.purpose}).`,
         fix: `افتح الإعدادات ← الأدوات واضغط «تثبيت» لتشغيل: ${installMeta.command}`,
         diagnosedByAi: false,
         timestamp: new Date().toISOString(),

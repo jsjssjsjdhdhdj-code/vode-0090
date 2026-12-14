@@ -71,7 +71,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Clapperboard className="w-4 h-4" />
           </span>
           <span className="font-bold text-sm lg:text-base whitespace-nowrap truncate">
-            أوتوكَت ستوديو<span className="hidden sm:inline"> · AutoCut Studio</span>
+            فيديو شو ستوديو<span className="hidden sm:inline"> · VideoShow Studio</span>
           </span>
         </button>
 

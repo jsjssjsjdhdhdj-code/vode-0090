@@ -32,7 +32,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     });
   } catch (err) {
     throw new StudioApiError({
-      error: 'تعذّر الاتصال بخادم AutoCut Studio المحلي',
+      error: 'تعذّر الاتصال بخادم VideoShow Studio المحلي',
       reason: err instanceof Error ? err.message : 'الخادم غير مستجيب حالياً',
       fix: 'تأكد من استمرار تشغيل الخادم عبر Run.bat أو run.sh ثم أعد المحاولة.',
     });
